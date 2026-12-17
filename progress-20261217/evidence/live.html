@@ -1,0 +1,402 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ROS 2 单卡串行复核 · Video2Action</title><style>@font-face{font-family:SC;src:url(../evidence/sc-Regular.woff)}*{box-sizing:border-box}html{background:#0d1117;color:#e2e9f2;font:16px/1.85 system-ui,SC,sans-serif}body{margin:auto;padding:32px 5vw 90px;max-width:1300px}h1,h2{line-height:1.45}h1{font-size:clamp(22px,4vw,34px)}h2{border-top:1px solid #273641;padding-top:24px;margin-top:36px}a{color:#62dfbc;text-decoration:none}table{display:block;width:fit-content;max-width:100%;overflow:auto;border-collapse:collapse;background:#121c26;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:8px 12px;border-bottom:1px solid #32404c;white-space:nowrap}th{background:#1c2c3d}pre{padding:20px;background:#13202d;overflow:auto}code{color:#a8caff}p,li{overflow-wrap:anywhere}li{margin-bottom:.6em}</style><body><a href="../index.html">← Video2Action　/　返回研究进度</a><h1>ROS 2 单卡串行复核</h1>
+<p>技术完成 30 包，90 条身体轨迹。种子 2，同源同卡，真实 RGB 视频回放，经 ROS 2 到三具仿真身体。失败的指标记入总数。测试未连接实体相机或电机。</p>
+<p><a href="timing.csv">逐路时延与分段</a> · <a href="paired.csv">逐路配对差值</a> · <a href="jump.csv">跳跃与接触</a> · 完整判定 · 上一批 216 路均未通过的压力测试</p>
+<h2>时延结论</h2>
+<table>
+<thead>
+<tr>
+<th>组别</th>
+<th style="text-align: right;">全过 / 总</th>
+<th style="text-align: right;">P95 ms</th>
+<th style="text-align: right;">最慢 P95</th>
+<th style="text-align: right;">P99 ms</th>
+<th style="text-align: right;">控制 Hz</th>
+<th style="text-align: right;">视觉 Hz</th>
+<th style="text-align: right;">过期 %</th>
+<th>绝对</th>
+<th>容差非劣</th>
+<th>严格不退</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Events 24k</td>
+<td style="text-align: right;">6/18</td>
+<td style="text-align: right;">115.98</td>
+<td style="text-align: right;">128.88</td>
+<td style="text-align: right;">122.84</td>
+<td style="text-align: right;">48.43</td>
+<td style="text-align: right;">10.03</td>
+<td style="text-align: right;">1.93</td>
+<td>未过</td>
+<td>未过</td>
+<td>未过</td>
+</tr>
+<tr>
+<td>本轮均衡</td>
+<td style="text-align: right;">15/18</td>
+<td style="text-align: right;">116.38</td>
+<td style="text-align: right;">129.78</td>
+<td style="text-align: right;">125.58</td>
+<td style="text-align: right;">49.57</td>
+<td style="text-align: right;">10.03</td>
+<td style="text-align: right;">0.24</td>
+<td>未过</td>
+<td>未过</td>
+<td>未过</td>
+</tr>
+<tr>
+<td>本轮动态</td>
+<td style="text-align: right;">14/18</td>
+<td style="text-align: right;">116.64</td>
+<td style="text-align: right;">128.85</td>
+<td style="text-align: right;">127.32</td>
+<td style="text-align: right;">49.29</td>
+<td style="text-align: right;">10.04</td>
+<td style="text-align: right;">0.47</td>
+<td>未过</td>
+<td>未过</td>
+<td>未过</td>
+</tr>
+<tr>
+<td>上批动态 48k</td>
+<td style="text-align: right;">12/18</td>
+<td style="text-align: right;">117.76</td>
+<td style="text-align: right;">129.63</td>
+<td style="text-align: right;">126.32</td>
+<td style="text-align: right;">49.15</td>
+<td style="text-align: right;">10.03</td>
+<td style="text-align: right;">0.98</td>
+<td>未过</td>
+<td>未过</td>
+<td>未过</td>
+</tr>
+<tr>
+<td>上批动态 48k + RL</td>
+<td style="text-align: right;">9/18</td>
+<td style="text-align: right;">118.03</td>
+<td style="text-align: right;">126.41</td>
+<td style="text-align: right;">127.05</td>
+<td style="text-align: right;">49.17</td>
+<td style="text-align: right;">10.02</td>
+<td style="text-align: right;">0.85</td>
+<td>未过</td>
+<td>未过</td>
+<td>未过</td>
+</tr>
+</tbody>
+</table>
+<p>原七项门槛要求每路首用 P95 ≤150 ms、P99 ≤250 ms、有效视觉 ≥9.5 Hz、控制 ≥49 Hz、过期 ≤1%、首个方案 ≤250 ms 且走满。绝对通过要求每组 18 路全部过关。时延从读帧及缩放完成起到指令首次应用于物理步，按每路有效首用帧计算分位数，表中等权平均。丢帧、控制频率和过期单独约束。</p>
+<p>各项相对差值为模型减同源参考，覆盖 6 段输入和 3 个身体，逐路配对再取均值。原始 Events 以自身为零点。只有上批动态 48k 的残差版和该版自身比较，其余对照 Events。严格通过要求绝对通过且两项分位数、两项频率、过期率均不变差。容差非劣允许的相应退化上限为 5 ms、10 ms、0.25 Hz、0.10 Hz 和 0.10 个百分点，同样要求绝对通过。容差通过不等于严格通过。单次配对受调度抖动影响，结论仅用于实时性守门，不替代动作质量或未知场景验证。</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>参考</th>
+<th style="text-align: right;">ΔP95 ms</th>
+<th style="text-align: right;">ΔP99 ms</th>
+<th style="text-align: right;">Δ控制 Hz</th>
+<th style="text-align: right;">Δ视觉 Hz</th>
+<th style="text-align: right;">Δ过期百分点</th>
+<th>绝对未过项与路数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Events 24k</td>
+<td>Events 24k</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">0.000</td>
+<td>policy_hz_ge_49 × 12、expired_le_1pct × 9</td>
+</tr>
+<tr>
+<td>本轮均衡</td>
+<td>Events 24k</td>
+<td style="text-align: right;">0.406</td>
+<td style="text-align: right;">2.736</td>
+<td style="text-align: right;">1.140</td>
+<td style="text-align: right;">0.000</td>
+<td style="text-align: right;">-1.686</td>
+<td>policy_hz_ge_49 × 3、expired_le_1pct × 3</td>
+</tr>
+<tr>
+<td>本轮动态</td>
+<td>Events 24k</td>
+<td style="text-align: right;">0.664</td>
+<td style="text-align: right;">4.476</td>
+<td style="text-align: right;">0.865</td>
+<td style="text-align: right;">0.008</td>
+<td style="text-align: right;">-1.458</td>
+<td>policy_hz_ge_49 × 3、expired_le_1pct × 1</td>
+</tr>
+<tr>
+<td>上批动态 48k</td>
+<td>Events 24k</td>
+<td style="text-align: right;">1.783</td>
+<td style="text-align: right;">3.481</td>
+<td style="text-align: right;">0.719</td>
+<td style="text-align: right;">0.006</td>
+<td style="text-align: right;">-0.952</td>
+<td>policy_hz_ge_49 × 6、expired_le_1pct × 6</td>
+</tr>
+<tr>
+<td>上批动态 48k + RL</td>
+<td>上批动态 48k</td>
+<td style="text-align: right;">0.268</td>
+<td style="text-align: right;">0.726</td>
+<td style="text-align: right;">0.018</td>
+<td style="text-align: right;">-0.011</td>
+<td style="text-align: right;">-0.124</td>
+<td>policy_hz_ge_49 × 6、expired_le_1pct × 9</td>
+</tr>
+</tbody>
+</table>
+<p>全部身体均回退零残差，此组复现原策略。</p>
+<p>通过训练侧筛查且实际打开残差的身体为 无。未打开的身体沿用原始策略。</p>
+<h2>真实流式开合跳</h2>
+<p>每个控制步取已消费的五点窗口，按同一策略重演前 10 秒。对已执行的每路关节状态与 200 Hz 双足力逐元素复核，全身几何接触用于判断 ≥50 ms 连续无接触。周期按仿真时间统计，事件中心按控制步原墙钟返回时间对齐。两足同时高于各自 P05 至少 4 cm 并持续 60 ms 为人体抬足候选，原始总压力不高于该片 P90 的 5% 且持续至少两个 30 Hz 样本为卸载候选，均按 ±120 ms 一对一配对。它们是不同的代理信号。</p>
+<p>每体只有两段录制，其他三体计数重复使用同一输入。高度幅度为 0.50–9.98 秒的 P95 减 P05，r 按同一时刻计算，不做最优平移。十二点取 1–9.98 秒的统一骨长误差。幅度、相关和姿态只统计覆盖完整时间窗的轨迹，失败仍计源事件。</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>身体</th>
+<th style="text-align: right;">完整</th>
+<th>源 / 命令 / 执行 cm</th>
+<th style="text-align: right;">执行 r</th>
+<th style="text-align: right;">高度 RMSE cm</th>
+<th style="text-align: right;">十二点 mm</th>
+<th style="text-align: right;">离地</th>
+<th style="text-align: right;">抬足匹配</th>
+<th style="text-align: right;">卸载匹配</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Events 24k</td>
+<td>g1_amber</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 9.23 / 3.56</td>
+<td style="text-align: right;">-0.023</td>
+<td style="text-align: right;">6.27</td>
+<td style="text-align: right;">76.70</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">0/38</td>
+</tr>
+<tr>
+<td>Events 24k</td>
+<td>t2</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 9.25 / 3.34</td>
+<td style="text-align: right;">0.022</td>
+<td style="text-align: right;">6.23</td>
+<td style="text-align: right;">81.27</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">0/38</td>
+</tr>
+<tr>
+<td>Events 24k</td>
+<td>x2</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 9.33 / 3.50</td>
+<td style="text-align: right;">-0.052</td>
+<td style="text-align: right;">6.30</td>
+<td style="text-align: right;">90.56</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">0/38</td>
+</tr>
+<tr>
+<td>本轮均衡</td>
+<td>g1_amber</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 14.30 / 6.94</td>
+<td style="text-align: right;">0.654</td>
+<td style="text-align: right;">5.15</td>
+<td style="text-align: right;">68.93</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">0/38</td>
+</tr>
+<tr>
+<td>本轮均衡</td>
+<td>t2</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 14.34 / 8.12</td>
+<td style="text-align: right;">0.620</td>
+<td style="text-align: right;">5.11</td>
+<td style="text-align: right;">74.44</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3/41</td>
+<td style="text-align: right;">3/38</td>
+</tr>
+<tr>
+<td>本轮均衡</td>
+<td>x2</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 14.45 / 5.11</td>
+<td style="text-align: right;">0.679</td>
+<td style="text-align: right;">5.28</td>
+<td style="text-align: right;">86.05</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">0/38</td>
+</tr>
+<tr>
+<td>本轮动态</td>
+<td>g1_amber</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 11.45 / 5.09</td>
+<td style="text-align: right;">0.593</td>
+<td style="text-align: right;">5.44</td>
+<td style="text-align: right;">72.17</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">0/38</td>
+</tr>
+<tr>
+<td>本轮动态</td>
+<td>t2</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 11.38 / 5.68</td>
+<td style="text-align: right;">0.618</td>
+<td style="text-align: right;">5.27</td>
+<td style="text-align: right;">78.37</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1/41</td>
+<td style="text-align: right;">1/38</td>
+</tr>
+<tr>
+<td>本轮动态</td>
+<td>x2</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 11.50 / 4.61</td>
+<td style="text-align: right;">0.592</td>
+<td style="text-align: right;">5.48</td>
+<td style="text-align: right;">85.63</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">0/38</td>
+</tr>
+<tr>
+<td>上批动态 48k</td>
+<td>g1_amber</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 12.37 / 5.82</td>
+<td style="text-align: right;">0.497</td>
+<td style="text-align: right;">5.50</td>
+<td style="text-align: right;">68.82</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">0/38</td>
+</tr>
+<tr>
+<td>上批动态 48k</td>
+<td>t2</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 12.25 / 6.94</td>
+<td style="text-align: right;">0.555</td>
+<td style="text-align: right;">5.32</td>
+<td style="text-align: right;">75.89</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">3/41</td>
+<td style="text-align: right;">1/38</td>
+</tr>
+<tr>
+<td>上批动态 48k</td>
+<td>x2</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 12.40 / 4.95</td>
+<td style="text-align: right;">0.503</td>
+<td style="text-align: right;">5.56</td>
+<td style="text-align: right;">84.90</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">0/38</td>
+</tr>
+<tr>
+<td>上批动态 48k + RL</td>
+<td>g1_amber</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 12.07 / 5.70</td>
+<td style="text-align: right;">0.494</td>
+<td style="text-align: right;">5.52</td>
+<td style="text-align: right;">68.85</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">0/38</td>
+</tr>
+<tr>
+<td>上批动态 48k + RL</td>
+<td>t2</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 12.39 / 7.18</td>
+<td style="text-align: right;">0.547</td>
+<td style="text-align: right;">5.34</td>
+<td style="text-align: right;">75.75</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">5/41</td>
+<td style="text-align: right;">3/38</td>
+</tr>
+<tr>
+<td>上批动态 48k + RL</td>
+<td>x2</td>
+<td style="text-align: right;">2/2</td>
+<td>17.85 / 12.23 / 4.96</td>
+<td style="text-align: right;">0.501</td>
+<td style="text-align: right;">5.56</td>
+<td style="text-align: right;">84.23</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">0/38</td>
+</tr>
+</tbody>
+</table>
+<h2>执行记录</h2>
+<p>每个输入在同一张物理卡上交错运行。每次仅运行一个模型和一路视频，三体共享视觉前端。按秒监测，在实际计时区间内有其他占用或采样中断的分组不予验收并保留尝试记录。干净但超时延门槛的结果不会因分数而重测。</p>
+<table>
+<thead>
+<tr>
+<th>输入</th>
+<th style="text-align: right;">物理卡</th>
+<th>顺序</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mpdev05_leg_motion</td>
+<td style="text-align: right;">0</td>
+<td>Events 24k → 本轮均衡 → 本轮动态 → 上批动态 48k → 上批动态 48k + RL</td>
+</tr>
+<tr>
+<td>mpdev11_leg_motion</td>
+<td style="text-align: right;">0</td>
+<td>本轮均衡 → 本轮动态 → 上批动态 48k → 上批动态 48k + RL → Events 24k</td>
+</tr>
+<tr>
+<td>mpdev03_turning</td>
+<td style="text-align: right;">0</td>
+<td>本轮动态 → 上批动态 48k → 上批动态 48k + RL → Events 24k → 本轮均衡</td>
+</tr>
+<tr>
+<td>squat_human</td>
+<td style="text-align: right;">0</td>
+<td>上批动态 48k → 上批动态 48k + RL → Events 24k → 本轮均衡 → 本轮动态</td>
+</tr>
+<tr>
+<td>iron_t2</td>
+<td style="text-align: right;">0</td>
+<td>上批动态 48k + RL → Events 24k → 本轮均衡 → 本轮动态 → 上批动态 48k</td>
+</tr>
+<tr>
+<td>squat_robot</td>
+<td style="text-align: right;">0</td>
+<td>上批动态 48k + RL → 上批动态 48k → 本轮动态 → 本轮均衡 → Events 24k</td>
+</tr>
+</tbody>
+</table></body></html>

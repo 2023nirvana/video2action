@@ -1,0 +1,358 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>为什么灵犀 X2 看起来更好 · Video2Action</title><style>@font-face{font-family:SC;src:url(../evidence/sc-Regular.woff)}*{box-sizing:border-box}html{background:#0d1117;color:#e2e9f2;font:16px/1.85 system-ui,SC,sans-serif}body{margin:auto;padding:32px 5vw 90px;max-width:1300px}h1,h2{line-height:1.45}h1{font-size:clamp(22px,4vw,34px)}h2{border-top:1px solid #273641;padding-top:24px;margin-top:36px}a{color:#62dfbc;text-decoration:none}table{display:block;width:fit-content;max-width:100%;overflow:auto;border-collapse:collapse;background:#121c26;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:8px 12px;border-bottom:1px solid #32404c;white-space:nowrap}th{background:#1c2c3d}pre{padding:20px;background:#13202d;overflow:auto}code{color:#a8caff}p,li{overflow-wrap:anywhere}li{margin-bottom:.6em}</style><body><a href="../index.html">← Video2Action　/　返回研究进度</a><h1>为什么灵犀 X2 看起来更好</h1>
+<p><strong>结论取决于控制路线。</strong> 同一套旧版 SONIC 视觉输入和时钟里，X2 的完整回放只有 4/24，落后于 K1、PM01 和天工等身体。换到五点目标和 Morph 后，X2 的 Events 基线种子 2 有 22/24 跑满。关闭视觉给站立指令，X2 在相同仿真物理状态下仍然出现 1.60 秒跌倒和跑满 20 秒的差异。仅靠提升视觉编码精度无法消除这一静态差距。</p>
+<p>本次追加 1,002 次 CPU 仿真，包括 888 次 SONIC 诊断、6 次同场景 Morph 站立和 108 次 Morph 条件对照。其中 288 次 SONIC 完整预测与原始 qpos 逐值一致，36 次 Morph 匹配描述的原始执行与归档七组数组逐值一致。其余均为独立干预。未调权、未选模、未开 TEST。</p>
+<h2>训练中到底见没见过</h2>
+<ol>
+<li>主线运动预测训练的 2,110,071 个锚点中，示范 RGB 来自真人、G1 和 T2，X2 示范为零。但 X2 参加过固定 DEV 物理验收和本轮候选排序，且昨夜的 X2 残差策略使用了 X2 仿真奖励。不能把整条链路称为完全未见构型。</li>
+<li>三体共用 Morph 同一 policy.onnx。每个身体都有自己的 125 维描述、归一化统计、关节映射、传感器和执行参数。是否见过训练数据与是否具有专门部署配置是两个独立问题。发行包训练记录与导出清单已确认，当前冻结的 Morph 策略在 G1 Amber、X2 和 T2 上联合训练至第 60,000 轮。X2 仅在共享预测器的 RGB 示范中留出，不能据此称为未见执行构型的零样本迁移。</li>
+<li>其他九体旧视频 用的是各自的 SONIC 原生控制器。另一个静态解码实验的六个拟合身体包含 X2，留出的是 H1、H1-2、H2、N1、PM01、天工，未验证留出身体闭环。单独的 X2 输入实验使用机器人渲染短片，与 X2 执行不同。</li>
+</ol>
+<h2>一、同一冻结控制器，拆开动作令牌和根轨迹</h2>
+<p>原 568 项中 SONIC 的 8 个固定 DEV 动作 × 真人/G1/T2 示范，合计每体 24 次。缓存特征，固定 100 ms 输入延迟。G3 48k 产生 64 维动作令牌，GVH 6k 产生 7 维根控制输入。每体载入原生训练终点 dt 权重。表中早期指标未按关节运动范围归一，跨体比较需谨慎。只保留动作时，将根速度、相对朝向和高度变化设为站立参考，按实测状态闭环绑定。只保留根时，使用原生站立编码替代动作令牌。单独站立仍保持策略闭环，另一列 PD 只保持初始关节角。站立测试目标均为 20 秒，满值表示观察窗内未跌倒。</p>
+<table>
+<thead>
+<tr>
+<th>构型</th>
+<th style="text-align: right;">自由度</th>
+<th style="text-align: right;">缺少标准通道</th>
+<th style="text-align: right;">质量 kg</th>
+<th style="text-align: right;">PD 秒</th>
+<th style="text-align: right;">策略站立秒</th>
+<th style="text-align: right;">旧候选 /24</th>
+<th style="text-align: right;">完整 /24</th>
+<th style="text-align: right;">只给动作 /24</th>
+<th style="text-align: right;">只给根 /24</th>
+<th style="text-align: right;">前 0.5 秒目标误差 rad</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>g1</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">33.34</td>
+<td style="text-align: right;">1.18</td>
+<td style="text-align: right;">20.00</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">21</td>
+<td style="text-align: right;">0.332</td>
+</tr>
+<tr>
+<td>t2</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">41.99</td>
+<td style="text-align: right;">1.04</td>
+<td style="text-align: right;">1.26</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.325</td>
+</tr>
+<tr>
+<td>x2</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">43.48</td>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">1.60</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.335</td>
+</tr>
+<tr>
+<td>h1</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">51.44</td>
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">1.18</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.455</td>
+</tr>
+<tr>
+<td>t1</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">31.61</td>
+<td style="text-align: right;">1.16</td>
+<td style="text-align: right;">1.94</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">0.332</td>
+</tr>
+<tr>
+<td>h2</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">72.42</td>
+<td style="text-align: right;">1.46</td>
+<td style="text-align: right;">1.18</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.574</td>
+</tr>
+<tr>
+<td>k1</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">18.71</td>
+<td style="text-align: right;">1.58</td>
+<td style="text-align: right;">17.16</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">0.348</td>
+</tr>
+<tr>
+<td>h1_2</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">66.98</td>
+<td style="text-align: right;">1.38</td>
+<td style="text-align: right;">0.82</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.512</td>
+</tr>
+<tr>
+<td>n1</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">39.73</td>
+<td style="text-align: right;">1.36</td>
+<td style="text-align: right;">0.66</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.378</td>
+</tr>
+<tr>
+<td>tienkung</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">61.76</td>
+<td style="text-align: right;">1.16</td>
+<td style="text-align: right;">20.00</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0.353</td>
+</tr>
+<tr>
+<td>pm01</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">40.92</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">20.00</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0.322</td>
+</tr>
+<tr>
+<td>r1</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">28.93</td>
+<td style="text-align: right;">0.92</td>
+<td style="text-align: right;">0.66</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.333</td>
+</tr>
+</tbody>
+</table>
+<p>旧候选由单独的历史筛选得到，不能当成相同初始化的训练前后因果对照。只给动作和只给根只考察稳定性，跑满不代表模仿成功。前 0.5 秒为关节当前位置与该步目标的 RMSE，再按样本平均，受控制幅度影响。</p>
+<p>十二体中，站立时长与完整回放数的 Spearman 相关为 0.92，与完整回放数相关的其余变量中，自由度 -0.24，缺失标准通道数 0.23，质量 -0.46，早期目标误差 -0.67。这是 12 个策略与身体组合的描述统计。训练预算、关节映射和资产来源不同，不能据此单独给某项结构因素归因。</p>
+<p>X2、T2、H2 都没有缺失标准关节通道，完整回放仍只有 4、6、0 次。K1 缺 13 个映射通道，完整回放 20 次。较高自由度、对应通道多均不能保证可控。H1-2、N1 只给动作或只给根都没有跑满的案例，先测基本站姿、默认位姿、动作尺度、关节索引与符号、IMU 根朝向和控制频率更有价值。X2 屏蔽根预测后仍为 4 次，屏蔽动作后变为 9 次，稳定性与动作驱动存在耦合，但移除动作直接降低了模仿要求。</p>
+<h2>二、固定物理系统，更换整套执行接口</h2>
+<p>用同一 XML、引擎、初态、控制周期、PD 和力矩限制，保持 SONIC 10 个控制步热身后的 qpos、qvel，替换为 Morph 策略及其所需观测和人形五点站立输入。使用相同的根高度低于初始 45% 或竖直轴投影低于 0.15 的失败条件。第二个 Morph 对照从自身标准站姿开始。</p>
+<table>
+<thead>
+<tr>
+<th>构型</th>
+<th style="text-align: right;">SONIC 秒</th>
+<th style="text-align: right;">同初态 Morph 秒</th>
+<th style="text-align: right;">标准初态 Morph 秒</th>
+<th style="text-align: right;">Events 三种子 /72</th>
+<th style="text-align: right;">新均衡 /72</th>
+<th style="text-align: right;">新动态 /72</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>g1</td>
+<td style="text-align: right;">20.0</td>
+<td style="text-align: right;">20.0</td>
+<td style="text-align: right;">20.0</td>
+<td style="text-align: right;">66</td>
+<td style="text-align: right;">68</td>
+<td style="text-align: right;">67</td>
+</tr>
+<tr>
+<td>t2</td>
+<td style="text-align: right;">1.26</td>
+<td style="text-align: right;">20.0</td>
+<td style="text-align: right;">20.0</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">70</td>
+</tr>
+<tr>
+<td>x2</td>
+<td style="text-align: right;">1.6</td>
+<td style="text-align: right;">20.0</td>
+<td style="text-align: right;">20.0</td>
+<td style="text-align: right;">65</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">67</td>
+</tr>
+</tbody>
+</table>
+<p>站立对照隔离了视觉误差，换的是策略、观测历史、参考接口整体，无法单独识别控制网络权重的贡献。右侧三列为各自主线的全链路固定 DEV 统计。与旧 SONIC 逐个核对示范 ID、输入域和时延，24 个源一致，15 个目标长度相同，9 个相差一帧。原链路的跌倒判据、站姿预热及参考混合不同。动态跨路线差值不等于控制器的纯收益。</p>
+<h2>三、动作预测完全相同，只交换 125 维身体描述</h2>
+<p>新均衡模型种子 2，MotionPRO 独立 DEV 的 12 段真人源，每段 18 秒、机位 0，含两段开合跳。保留已保存的因果五点目标、真实受控模型、归一化统计、观测与控制接口、关节映射、起始姿态和力矩约束，只在进程内更换 Morph 输入中的 morph 数组。错误描述是人为压力测试，不是支持新身体的部署方案。</p>
+<table>
+<thead>
+<tr>
+<th>执行身体</th>
+<th>描述来源</th>
+<th style="text-align: right;">全程 /12</th>
+<th style="text-align: right;">平均存活秒</th>
+<th style="text-align: right;">与正确组共同跑满</th>
+<th style="text-align: right;">12 点误差 mm</th>
+<th style="text-align: right;">相对正确组变化 mm</th>
+<th style="text-align: right;">脚高事件命中</th>
+<th style="text-align: right;">非跳离地</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>x2</td>
+<td>x2</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">18.00</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">96.78</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>x2</td>
+<td>g1_amber</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">13.95</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">96.51</td>
+<td style="text-align: right;">8.67</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">16</td>
+</tr>
+<tr>
+<td>x2</td>
+<td>t2</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7.87</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">133.09</td>
+<td style="text-align: right;">48.70</td>
+<td style="text-align: right;">4/41</td>
+<td style="text-align: right;">18</td>
+</tr>
+<tr>
+<td>g1_amber</td>
+<td>x2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.26</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2/41</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr>
+<td>g1_amber</td>
+<td>g1_amber</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">18.00</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">79.41</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">0/41</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>g1_amber</td>
+<td>t2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.19</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">3/41</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<td>t2</td>
+<td>x2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.99</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">1/41</td>
+<td style="text-align: right;">17</td>
+</tr>
+<tr>
+<td>t2</td>
+<td>g1_amber</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1.58</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">—</td>
+<td style="text-align: right;">2/41</td>
+<td style="text-align: right;">10</td>
+</tr>
+<tr>
+<td>t2</td>
+<td>t2</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">18.00</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">88.92</td>
+<td style="text-align: right;">0.00</td>
+<td style="text-align: right;">1/41</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table>
+<p>三体使用正确描述时 36/36 条跑满，错误描述时只有 9/72 条跑满。X2 用 G1 描述还能完成 8 段。同一 8 段配对，12 点误差升高 8.67 mm，腕部误差升高 48.70 mm，根平移误差升高 896.36 mm。若改用 T2 描述仅 1/12 跑满，非跳离地从 0 增到 18 次。X2 用正确描述时的 12 点位置误差 96.78 mm，仍高于 G1 的 79.41 mm 和 T2 的 88.92 mm。跑满与高精度并不等价。</p>
+<p>位置误差在双方均跑满的交集计算，跳跃命中用所有执行已观测前缀，不能靠提前跌倒压低分母。至少 50 ms 全身离地与人体双脚抬高事件中心在 ±120 ms 内一一配对。两段开合跳不足以覆盖连续跳、单脚起跳及落地变化。</p>
+<p>X2 换成 T2 描述后，05、11 各命中 2 次，但分别在 9.34 和 4.26 秒跌倒。只更换身体条件就能改变腾空和失稳，说明执行端对起跳有影响。错误描述也会形成训练分布外的混合输入，不能推出原 X2 描述有误或应直接使用 T2 参数。</p>
+<h2>下一轮有区分力的验证</h2>
+<p>先对新身体用站立、可控小扰动和已知可跟踪的自身动作建执行上限。若站立稳定且自身参考能过，再把相同源的五点真值、视觉预测逐一换入，同步测量目标追踪、脚底冲量和落地。把逐体适配、只允许静态描述、完全留出三种设定分开，每种都按训练和选模一并留出目标身体。</p>
+<p><a href="comparisons.csv">12 体统计</a> · <a href="sonic.csv">888 条轨迹</a> · <a href="fixed_cases.csv">同源比较</a> · <a href="descriptor.csv">描述互换</a> · <a href="descriptor_cases.csv">108 条描述对照</a> · <a href="summary.json">机器可读汇总</a> · 脚本与回执</p></body></html>

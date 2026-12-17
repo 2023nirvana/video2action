@@ -1,0 +1,510 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>一条视频流驱动三体的 ROS 2 实时性复核 · Video2Action</title><style>@font-face{font-family:SC;src:url(../evidence/sc-Regular.woff)}*{box-sizing:border-box}html{background:#0d1117;color:#e2e9f2;font:16px/1.85 system-ui,SC,sans-serif}body{margin:auto;padding:32px 5vw 90px;max-width:1300px}h1,h2{line-height:1.45}h1{font-size:clamp(22px,4vw,34px)}h2{border-top:1px solid #273641;padding-top:24px;margin-top:36px}a{color:#62dfbc;text-decoration:none}table{display:block;width:fit-content;max-width:100%;overflow:auto;border-collapse:collapse;background:#121c26;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:8px 12px;border-bottom:1px solid #32404c;white-space:nowrap}th{background:#1c2c3d}pre{padding:20px;background:#13202d;overflow:auto}code{color:#a8caff}p,li{overflow-wrap:anywhere}li{margin-bottom:.6em}</style><body><a href="../index.html">← Video2Action　/　返回研究进度</a><h1>一条视频流驱动三体的 ROS 2 实时性复核</h1>
+<p><a href="index.html">逐次控制时钟交互图</a> · <a href="trials.csv">逐流数据</a> · <a href="lanes.csv">逐身体数据</a> · <a href="first_uses.csv">逐帧首次执行</a> · <a href="ticks.csv">逐控制步</a> · <a href="summary.json">汇总</a> · 原始验收表</p>
+<p>12 月 17 日 08:21:20 完成的 30 组原始回放已逐一复核。所有组使用物理 GPU 0，逐段播放真实 RGB 视频，经 ROS 2 发往三具 MuJoCo 身体并执行，无缓存视觉特征，未读 TEST。核对了 330 份任务文件的摘要、30 次回放的 GPU 监测与 90 路身体的原始墙钟。计时区间内共 532 个设备观测点，采样最大间隔 2.07 秒，采样不能排除间隔内的短暂干扰。本次仅离线读取日志，未重跑挑选数据。</p>
+<p><strong>56/90 路七项全过。没有模型达到 18/18。</strong> 90 路分别满足首用 P95 ≤150 ms、P99 ≤250 ms、视觉 ≥9.5 Hz、首包 ≤250 ms 和规定时长。30 路控制频率低于 49 Hz，28 路有效期超限，二者重叠 24 路。按固定门槛仍有 34 路未过。最慢一路 P95 为 129.78 ms、P99 的逐路最大值为 143.61 ms。均衡和动态两组在两段开合跳上均为 6/6，其他动作有失败。</p>
+<h2>同场比较</h2>
+<p>延时按每一路有效帧首次使用的分位数统计，然后对身体和输入等权平均，单位毫秒。控制与视觉为 Hz，过期按有命令的控制步计算。每路独立检查，平均值过线不能补偿失败。</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>全过</th>
+<th>P50</th>
+<th>P95</th>
+<th>P99</th>
+<th>首包</th>
+<th>视觉</th>
+<th>控制</th>
+<th>过期 %</th>
+<th>控制低</th>
+<th>过期超限</th>
+<th>两者同时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Events 24k</td>
+<td>6/18</td>
+<td>101.12</td>
+<td>115.98</td>
+<td>122.84</td>
+<td>150.45</td>
+<td>10.03</td>
+<td>48.43</td>
+<td>1.93</td>
+<td>12</td>
+<td>9</td>
+<td>9</td>
+</tr>
+<tr>
+<td>本轮均衡</td>
+<td>15/18</td>
+<td>102.49</td>
+<td>116.38</td>
+<td>125.58</td>
+<td>155.18</td>
+<td>10.03</td>
+<td>49.57</td>
+<td>0.24</td>
+<td>3</td>
+<td>3</td>
+<td>3</td>
+</tr>
+<tr>
+<td>本轮动态</td>
+<td>14/18</td>
+<td>99.48</td>
+<td>116.64</td>
+<td>127.32</td>
+<td>158.55</td>
+<td>10.04</td>
+<td>49.29</td>
+<td>0.47</td>
+<td>3</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>上批动态</td>
+<td>12/18</td>
+<td>101.85</td>
+<td>117.76</td>
+<td>126.32</td>
+<td>159.79</td>
+<td>10.03</td>
+<td>49.15</td>
+<td>0.98</td>
+<td>6</td>
+<td>6</td>
+<td>6</td>
+</tr>
+<tr>
+<td>上批动态回退</td>
+<td>9/18</td>
+<td>103.16</td>
+<td>118.03</td>
+<td>127.05</td>
+<td>150.28</td>
+<td>10.02</td>
+<td>49.17</td>
+<td>0.85</td>
+<td>6</td>
+<td>9</td>
+<td>6</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>开合跳 05</th>
+<th>开合跳 11</th>
+<th>转向</th>
+<th>真人深蹲</th>
+<th>T2 举铁</th>
+<th>G1 深蹲</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Events 24k</td>
+<td>0/3</td>
+<td>3/3</td>
+<td>0/3</td>
+<td>3/3</td>
+<td>0/3</td>
+<td>0/3</td>
+</tr>
+<tr>
+<td>本轮均衡</td>
+<td>3/3</td>
+<td>3/3</td>
+<td>3/3</td>
+<td>3/3</td>
+<td>3/3</td>
+<td>0/3</td>
+</tr>
+<tr>
+<td>本轮动态</td>
+<td>3/3</td>
+<td>3/3</td>
+<td>2/3</td>
+<td>0/3</td>
+<td>3/3</td>
+<td>3/3</td>
+</tr>
+<tr>
+<td>上批动态</td>
+<td>3/3</td>
+<td>0/3</td>
+<td>3/3</td>
+<td>3/3</td>
+<td>3/3</td>
+<td>0/3</td>
+</tr>
+<tr>
+<td>上批动态回退</td>
+<td>0/3</td>
+<td>0/3</td>
+<td>3/3</td>
+<td>0/3</td>
+<td>3/3</td>
+<td>3/3</td>
+</tr>
+</tbody>
+</table>
+<p>均衡相对 Events，P95 增加 0.41 ms，P99 增加 2.74 ms。动态相对 Events，P95 增加 0.66 ms，P99 增加 4.48 ms。两者在本次实测的控制、过期和通过路数有所改善，但绝对门槛和严格相对无退步均未达标。均衡在 G1 深蹲输入下三体均未过，动态在真人深蹲三体控制频率偏低，在转向的 X2 上过期超限。三体共享同一时钟，事件数不能视为三个独立视频样本。</p>
+<p><strong>上批动态回退</strong> 使用上批动态 48k 加策略包装器。G1、T2、X2 均回退到零修正，实际没有调用学得的残差。其 9/18 相比上批动态 12/18 的差异包含时序波动和包装器影响。两者在 T2 的开合跳中出现不同离地次数，也不能归因于学习到的 RL。启用非零残差后的完整延迟仍未测出。</p>
+<h2>从读帧到首个物理步</h2>
+<table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>全部均值</th>
+<th>最慢 5% 均值</th>
+<th>Events 24k</th>
+<th>本轮均衡</th>
+<th>本轮动态</th>
+<th>上批动态</th>
+<th>上批动态回退</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图像发送至接收</td>
+<td>2.65</td>
+<td>3.44</td>
+<td>2.65</td>
+<td>2.63</td>
+<td>2.65</td>
+<td>2.63</td>
+<td>2.68</td>
+</tr>
+<tr>
+<td>图像接收至开始检测</td>
+<td>1.28</td>
+<td>2.39</td>
+<td>1.26</td>
+<td>1.26</td>
+<td>1.26</td>
+<td>1.31</td>
+<td>1.29</td>
+</tr>
+<tr>
+<td>检测</td>
+<td>17.40</td>
+<td>21.70</td>
+<td>17.30</td>
+<td>17.66</td>
+<td>17.04</td>
+<td>17.48</td>
+<td>17.53</td>
+</tr>
+<tr>
+<td>HMR 与几何</td>
+<td>44.39</td>
+<td>49.74</td>
+<td>44.47</td>
+<td>44.51</td>
+<td>43.13</td>
+<td>44.71</td>
+<td>45.14</td>
+</tr>
+<tr>
+<td>预测与解码</td>
+<td>5.98</td>
+<td>6.52</td>
+<td>5.42</td>
+<td>6.03</td>
+<td>6.50</td>
+<td>5.94</td>
+<td>5.99</td>
+</tr>
+<tr>
+<td>命令发送至接收</td>
+<td>8.27</td>
+<td>8.74</td>
+<td>8.22</td>
+<td>8.34</td>
+<td>8.20</td>
+<td>8.25</td>
+<td>8.36</td>
+</tr>
+<tr>
+<td>接收后至轮到下一步控制</td>
+<td>10.59</td>
+<td>18.09</td>
+<td>10.68</td>
+<td>10.63</td>
+<td>10.39</td>
+<td>10.45</td>
+<td>10.79</td>
+</tr>
+<tr>
+<td>控制起点至轮到该机体</td>
+<td>6.82</td>
+<td>7.83</td>
+<td>6.89</td>
+<td>6.75</td>
+<td>6.78</td>
+<td>6.83</td>
+<td>6.82</td>
+</tr>
+<tr>
+<td>测量至设目标</td>
+<td>4.70</td>
+<td>5.13</td>
+<td>4.73</td>
+<td>4.68</td>
+<td>4.71</td>
+<td>4.69</td>
+<td>4.69</td>
+</tr>
+<tr>
+<td>物理步准备</td>
+<td>0.05</td>
+<td>0.06</td>
+<td>0.05</td>
+<td>0.05</td>
+<td>0.05</td>
+<td>0.05</td>
+<td>0.05</td>
+</tr>
+<tr>
+<td>合计</td>
+<td>102.12</td>
+<td>123.64</td>
+<td>101.68</td>
+<td>102.53</td>
+<td>100.70</td>
+<td>102.34</td>
+<td>103.35</td>
+</tr>
+</tbody>
+</table>
+<p>各段均值对同组帧相加，最慢组取每路首用时延达到本路 P95 的帧。检测、HMR 与几何占平均首用耗时约 60.5%。最慢组中，等候下一轮控制、HMR 与几何、检测比首用全体均值分别多约 7.50、5.34、4.30 ms。预测到解码仅增加约 0.55 ms。以上是程序中各时间戳之间的墙钟差，含 CPU 调度、内存转换和同步等，不能将其当作隔离的 CUDA 内核基准。</p>
+<p>首用从视频读帧及缩放完成算到首个物理步前。若从预定出帧时刻开始，P95 的逐路均值由 116.96 变为 119.05 ms，仍未含真机传感器曝光、总线和电机响应。视觉特征前端只处理约 10 Hz 的有效预测，机器人在其间消费连续控制窗口。首用不覆盖同一预测的后续跟随步。</p>
+<table>
+<thead>
+<tr>
+<th>身体</th>
+<th>通过</th>
+<th>首用 P95</th>
+<th>首用 P99</th>
+<th>轮到自身前</th>
+<th>测量到设目标</th>
+<th>物理准备</th>
+<th>控制 Hz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1</td>
+<td>19/30</td>
+<td>110.17</td>
+<td>118.74</td>
+<td>0.60</td>
+<td>4.61</td>
+<td>0.02</td>
+<td>49.12</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>19/30</td>
+<td>117.08</td>
+<td>125.95</td>
+<td>6.80</td>
+<td>4.73</td>
+<td>0.12</td>
+<td>49.12</td>
+</tr>
+<tr>
+<td>X2</td>
+<td>18/30</td>
+<td>123.62</td>
+<td>132.77</td>
+<td>13.04</td>
+<td>4.76</td>
+<td>0.02</td>
+<td>49.12</td>
+</tr>
+</tbody>
+</table>
+<p>控制内的顺序固定为 G1、T2、X2。X2 首用 P95 相对 G1 高约 13.45 ms，两者在测量前的等待均值相差约 12.44 ms。平均值与分位数不宜直接相减，当前结果只能说明固定顺序引入了明显的系统差异，无法据此断言 X2 网络本身慢了 13 ms。</p>
+<h2>控制循环和尾段</h2>
+<p>26,405 轮控制按 20 ms 预算触发。自共享控制窗口取到起，至三体最后一具物理步与接触读回，平均每轮 20.08 ms，其中三体合计测量到设目标 14.41 ms，设目标到状态返回 4.86 ms，其余 0.81 ms。另有每轮平均 0.31 ms 的等待或控制队列开销。38.88% 的循环仅三体串行部分已用完单步预算。较快的周期可以追回部分累计落后，故单步超预算率与整段未达标率是不同指标。</p>
+<p>下表列出末轮落后最大的六次输入回放。平均控制频率与串行循环均值在 30 次回放中 Pearson r 约 −0.991。两者具有共用的时间戳和直接数学联系，这里用来定位时间预算，不能推断具体是哪一种系统负载导致抖动。</p>
+<table>
+<thead>
+<tr>
+<th>模型</th>
+<th>视频</th>
+<th>控制 Hz</th>
+<th>串行均值 ms</th>
+<th>串行 P95 ms</th>
+<th>超 20 ms %</th>
+<th>片尾落后 ms</th>
+<th>过期步数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Events 24k</td>
+<td>G1 深蹲</td>
+<td>44.61</td>
+<td>22.16</td>
+<td>28.55</td>
+<td>61.90</td>
+<td>2397.49</td>
+<td>239</td>
+</tr>
+<tr>
+<td>上批动态</td>
+<td>开合跳 11</td>
+<td>47.98</td>
+<td>20.52</td>
+<td>25.08</td>
+<td>46.56</td>
+<td>760.22</td>
+<td>88</td>
+</tr>
+<tr>
+<td>上批动态</td>
+<td>G1 深蹲</td>
+<td>48.22</td>
+<td>20.47</td>
+<td>23.85</td>
+<td>55.04</td>
+<td>735.54</td>
+<td>75</td>
+</tr>
+<tr>
+<td>上批动态回退</td>
+<td>开合跳 11</td>
+<td>48.12</td>
+<td>20.51</td>
+<td>24.65</td>
+<td>52.00</td>
+<td>720.13</td>
+<td>80</td>
+</tr>
+<tr>
+<td>本轮均衡</td>
+<td>G1 深蹲</td>
+<td>48.74</td>
+<td>20.24</td>
+<td>23.38</td>
+<td>52.02</td>
+<td>517.07</td>
+<td>43</td>
+</tr>
+<tr>
+<td>Events 24k</td>
+<td>转向</td>
+<td>48.67</td>
+<td>20.28</td>
+<td>23.11</td>
+<td>47.33</td>
+<td>495.09</td>
+<td>43</td>
+</tr>
+</tbody>
+</table>
+<p>有效控制步共 78,633，754 个过期步都出现在源视频结束之后。控制循环有固定步数，视频停止后仍会追齐，最后一帧预测窗口最终耗尽。以 Events 的 G1 深蹲输入为例，源长 19.84 秒，仍按 992 步执行，每步三体串行 22.16 ms，末轮超出片尾约 2.40 秒，三体共 239 个过期控制步。即使只计算真实播放区间，90 路中仍有 36 路控制低于 49 Hz。该区间截断仅用于诊断，正式计分仍保留全部尾段。过期尾段不能算作视频中途断流，也不能据此判定实际控制节奏已达标。</p>
+<h2>与上轮串行复测对齐</h2>
+<p>只比较开合跳 05 和 11，种子 2、GPU 0 和相同三体。每一行 2 段 × 3 体。上一轮的旧均衡与本轮均衡使用不同权重，旧动态与本轮动态也不同。Events 和上批动态是对照重复。</p>
+<table>
+<thead>
+<tr>
+<th>轮次与模型</th>
+<th>全过</th>
+<th>P95</th>
+<th>P99</th>
+<th>控制 Hz</th>
+<th>过期 %</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1_reference</td>
+<td>0/6</td>
+<td>117.04</td>
+<td>125.73</td>
+<td>48.71</td>
+<td>1.68</td>
+</tr>
+<tr>
+<td>R1_balanced</td>
+<td>6/6</td>
+<td>120.07</td>
+<td>128.75</td>
+<td>49.60</td>
+<td>0.28</td>
+</tr>
+<tr>
+<td>R2_reference</td>
+<td>6/6</td>
+<td>117.13</td>
+<td>127.59</td>
+<td>49.40</td>
+<td>0.30</td>
+</tr>
+<tr>
+<td>R2_dynamic</td>
+<td>6/6</td>
+<td>115.31</td>
+<td>126.63</td>
+<td>49.62</td>
+<td>0.26</td>
+</tr>
+<tr>
+<td>本轮 Events 24k</td>
+<td>3/6</td>
+<td>115.28</td>
+<td>121.78</td>
+<td>49.23</td>
+<td>0.69</td>
+</tr>
+<tr>
+<td>本轮 本轮均衡</td>
+<td>6/6</td>
+<td>116.30</td>
+<td>128.49</td>
+<td>49.83</td>
+<td>0.00</td>
+</tr>
+<tr>
+<td>本轮 本轮动态</td>
+<td>6/6</td>
+<td>113.80</td>
+<td>125.59</td>
+<td>49.30</td>
+<td>0.35</td>
+</tr>
+<tr>
+<td>本轮 上批动态</td>
+<td>3/6</td>
+<td>118.08</td>
+<td>127.00</td>
+<td>48.97</td>
+<td>1.64</td>
+</tr>
+<tr>
+<td>本轮 上批动态回退</td>
+<td>0/6</td>
+<td>119.01</td>
+<td>128.51</td>
+<td>48.57</td>
+<td>2.03</td>
+</tr>
+</tbody>
+</table>
+<p>上轮 R1 的 Events 有并发 CPU 任务重叠，R2 避开并行仿真。R2 的 6/6 在本轮同两段 Events 变为 3/6，上批动态也由 6/6 变为 3/6。旧权重自身已有波动。单次同卡配对不足以证明增加 0.4–0.7 ms 是显著回归，也无法证明可忽略。上轮串行复测及限制</p>
+<h2>下一步建议</h2>
+<ol>
+<li>保留现有三体压力验收。新增每次只执行一具身体的实验，按相同 RGB、权重与顺序轮换做重复对照，再将三体顺序循环轮换，分离单机体成本与前序等待。</li>
+<li>为视觉和控制各自记录独立线程的墙钟、CPU 占用与排队时延，检查策略调用、仿真步进、ROS 序列化和等待分布。优先检查超 20 ms 的三体循环，并独立优化检测与 HMR。</li>
+<li>确认单体时钟后扩展到持续播放任务。主报告继续保留固定步数的原门槛，另报播放区间、追齐尾段和连续丢帧，避免改变分母掩盖问题。</li>
+<li>保留当前回退版本。若需要量化生效 RL 成本，在隔离的仿真诊断中预先固定非零候选，与相同父权重和显式零分支做配对。不得由本轮回退组推算该成本。</li>
+</ol></body></html>

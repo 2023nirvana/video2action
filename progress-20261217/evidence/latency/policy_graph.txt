@@ -1,0 +1,143 @@
+graph Extracted from {main_graph} (
+  %obs_history[FLOAT, batchx930]
+  %goal_human[FLOAT, batchx2160]
+  %human_point_mask[BOOL, batchx24]
+  %human_frame_mask[BOOL, batchx10]
+  %human_heading[FLOAT, batchx60]
+  %human_heading_mask[BOOL, batch]
+  %obs_mean[FLOAT, 93]
+  %obs_var[FLOAT, 93]
+  %human_mean[FLOAT, 2160]
+  %human_var[FLOAT, 2160]
+  %heading_mean[FLOAT, 60]
+  %heading_var[FLOAT, 60]
+  %morph[FLOAT, 125]
+) initializers (
+  %policy.decoder.net.0.weight[FLOAT, 2048x1087]
+  %policy.decoder.net.0.bias[FLOAT, 2048]
+  %policy.decoder.net.2.weight[FLOAT, 1024x2048]
+  %policy.decoder.net.2.bias[FLOAT, 1024]
+  %policy.decoder.net.4.weight[FLOAT, 512x1024]
+  %policy.decoder.net.4.bias[FLOAT, 512]
+  %policy.decoder.net.6.weight[FLOAT, 256x512]
+  %policy.decoder.net.6.bias[FLOAT, 256]
+  %policy.decoder.net.8.weight[FLOAT, 29x256]
+  %policy.decoder.net.8.bias[FLOAT, 29]
+  %policy.decoder.film.0.weight[FLOAT, 4096x125]
+  %policy.decoder.film.0.bias[FLOAT, 4096]
+  %policy.decoder.film.1.weight[FLOAT, 2048x125]
+  %policy.decoder.film.1.bias[FLOAT, 2048]
+  %policy.decoder.film.2.weight[FLOAT, 1024x125]
+  %policy.decoder.film.2.bias[FLOAT, 1024]
+  %policy.decoder.film.3.weight[FLOAT, 512x125]
+  %policy.decoder.film.3.bias[FLOAT, 512]
+  %policy.human_encoder.net.0.weight[FLOAT, 2048x2254]
+  %policy.human_encoder.net.0.bias[FLOAT, 2048]
+  %policy.human_encoder.net.2.weight[FLOAT, 1024x2048]
+  %policy.human_encoder.net.2.bias[FLOAT, 1024]
+  %policy.human_encoder.net.4.weight[FLOAT, 512x1024]
+  %policy.human_encoder.net.4.bias[FLOAT, 512]
+  %policy.human_encoder.net.6.weight[FLOAT, 256x512]
+  %policy.human_encoder.net.6.bias[FLOAT, 256]
+  %policy.human_encoder.net.8.weight[FLOAT, 32x256]
+  %policy.human_encoder.net.8.bias[FLOAT, 32]
+  %val_27[FLOAT, scalar]
+  %val_138[INT64, 3]
+  %val_12[FLOAT, scalar]
+  %val_139[INT64, 2]
+  %val_140[INT64, 4]
+  %val_23[INT64, 1]
+  %val_24[INT64, 1]
+  %val_25[INT64, 1]
+  %val_141[INT64, 3]
+  %val_142[INT64, 2]
+  %val_143[INT64, 2]
+  %val_44[FLOAT, scalar]
+) {
+  %val_0 = Shape[end = 1, start = 0](%obs_history)
+  %view = Reshape[allowzero = 1](%obs_history, %val_138)
+  %sub_1 = Sub(%view, %obs_mean)
+  %sqrt = Sqrt(%obs_var)
+  %add_8 = Add(%sqrt, %val_12)
+  %div = Div(%sub_1, %add_8)
+  %view_1 = Reshape[allowzero = 1](%div, %val_139)
+  %sub_8 = Sub(%goal_human, %human_mean)
+  %sqrt_2 = Sqrt(%human_var)
+  %add_26 = Add(%sqrt_2, %val_12)
+  %div_2 = Div(%sub_8, %add_26)
+  %sub_11 = Sub(%human_heading, %heading_mean)
+  %sqrt_3 = Sqrt(%heading_var)
+  %add_33 = Add(%sqrt_3, %val_12)
+  %div_3 = Div(%sub_11, %add_33)
+  %view_2 = Reshape[allowzero = 1](%div_2, %val_140)
+  %unsqueeze = Unsqueeze(%human_frame_mask, %val_23)
+  %unsqueeze_1 = Unsqueeze(%human_point_mask, %val_24)
+  %bitwise_and = And(%unsqueeze, %unsqueeze_1)
+  %unsqueeze_2 = Unsqueeze(%bitwise_and, %val_25)
+  %val_28 = Shape[start = 0](%view_2)
+  %zeros_like = Expand(%val_27, %val_28)
+  %where = Where(%unsqueeze_2, %view_2, %zeros_like)
+  %view_3 = Reshape[allowzero = 1](%div_3, %val_141)
+  %unsqueeze_3 = Unsqueeze(%human_heading_mask, %val_24)
+  %bitwise_and_1 = And(%human_frame_mask, %unsqueeze_3)
+  %unsqueeze_4 = Unsqueeze(%bitwise_and_1, %val_23)
+  %val_35 = Shape[start = 0](%view_3)
+  %zeros_like_1 = Expand(%val_27, %val_35)
+  %where_1 = Where(%unsqueeze_4, %view_3, %zeros_like_1)
+  %view_4 = Reshape[allowzero = 1](%where, %val_142)
+  %_to_copy = Cast[to = 1](%human_point_mask)
+  %_to_copy_1 = Cast[to = 1](%human_frame_mask)
+  %view_5 = Reshape[allowzero = 1](%where_1, %val_143)
+  %cat = Concat[axis = -1](%view_4, %_to_copy, %_to_copy_1, %view_5)
+  %val_64 = Concat[axis = 0](%val_0, %val_24)
+  %expand = Expand(%morph, %val_64)
+  %val_65 = Transpose[perm = [1, 0]](%policy.decoder.film.0.weight)
+  %val_66 = MatMul(%morph, %val_65)
+  %linear_6 = Add(%val_66, %policy.decoder.film.0.bias)
+  %split_split_0, %split_split_1 = Split[axis = 0, num_outputs = 2](%linear_6)
+  %add_142 = Add(%split_split_0, %val_44)
+  %val_73 = Transpose[perm = [1, 0]](%policy.decoder.film.1.weight)
+  %val_74 = MatMul(%morph, %val_73)
+  %linear_8 = Add(%val_74, %policy.decoder.film.1.bias)
+  %split_1_split_0, %split_1_split_1 = Split[axis = 0, num_outputs = 2](%linear_8)
+  %add_156 = Add(%split_1_split_0, %val_44)
+  %val_80 = Transpose[perm = [1, 0]](%policy.decoder.film.2.weight)
+  %val_81 = MatMul(%morph, %val_80)
+  %linear_10 = Add(%val_81, %policy.decoder.film.2.bias)
+  %split_2_split_0, %split_2_split_1 = Split[axis = 0, num_outputs = 2](%linear_10)
+  %add_170 = Add(%split_2_split_0, %val_44)
+  %val_87 = Transpose[perm = [1, 0]](%policy.decoder.film.3.weight)
+  %val_88 = MatMul(%morph, %val_87)
+  %linear_12 = Add(%val_88, %policy.decoder.film.3.bias)
+  %split_3_split_0, %split_3_split_1 = Split[axis = 0, num_outputs = 2](%linear_12)
+  %add_184 = Add(%split_3_split_0, %val_44)
+  %linear_14 = Gemm[alpha = 1, beta = 1, transA = 0, transB = 1](%cat, %policy.human_encoder.net.0.weight, %policy.human_encoder.net.0.bias)
+  %val_97 = Elu[alpha = 1](%linear_14)
+  %linear_15 = Gemm[alpha = 1, beta = 1, transA = 0, transB = 1](%val_97, %policy.human_encoder.net.2.weight, %policy.human_encoder.net.2.bias)
+  %val_101 = Elu[alpha = 1](%linear_15)
+  %linear_16 = Gemm[alpha = 1, beta = 1, transA = 0, transB = 1](%val_101, %policy.human_encoder.net.4.weight, %policy.human_encoder.net.4.bias)
+  %val_105 = Elu[alpha = 1](%linear_16)
+  %linear_17 = Gemm[alpha = 1, beta = 1, transA = 0, transB = 1](%val_105, %policy.human_encoder.net.6.weight, %policy.human_encoder.net.6.bias)
+  %val_109 = Elu[alpha = 1](%linear_17)
+  %linear_18 = Gemm[alpha = 1, beta = 1, transA = 0, transB = 1](%val_109, %policy.human_encoder.net.8.weight, %policy.human_encoder.net.8.bias)
+  %tanh_1 = Tanh(%linear_18)
+  %cat_2 = Concat[axis = -1](%tanh_1, %view_1, %expand)
+  %linear_19 = Gemm[alpha = 1, beta = 1, transA = 0, transB = 1](%cat_2, %policy.decoder.net.0.weight, %policy.decoder.net.0.bias)
+  %mul_150 = Mul(%linear_19, %add_142)
+  %add_238 = Add(%mul_150, %split_split_1)
+  %val_119 = Elu[alpha = 1](%add_238)
+  %linear_21 = Gemm[alpha = 1, beta = 1, transA = 0, transB = 1](%val_119, %policy.decoder.net.2.weight, %policy.decoder.net.2.bias)
+  %mul_159 = Mul(%linear_21, %add_156)
+  %add_252 = Add(%mul_159, %split_1_split_1)
+  %val_125 = Elu[alpha = 1](%add_252)
+  %linear_23 = Gemm[alpha = 1, beta = 1, transA = 0, transB = 1](%val_125, %policy.decoder.net.4.weight, %policy.decoder.net.4.bias)
+  %mul_168 = Mul(%linear_23, %add_170)
+  %add_266 = Add(%mul_168, %split_2_split_1)
+  %val_131 = Elu[alpha = 1](%add_266)
+  %linear_25 = Gemm[alpha = 1, beta = 1, transA = 0, transB = 1](%val_131, %policy.decoder.net.6.weight, %policy.decoder.net.6.bias)
+  %mul_177 = Mul(%linear_25, %add_184)
+  %add_280 = Add(%mul_177, %split_3_split_1)
+  %val_137 = Elu[alpha = 1](%add_280)
+  %action_human = Gemm[alpha = 1, beta = 1, transA = 0, transB = 1](%val_137, %policy.decoder.net.8.weight, %policy.decoder.net.8.bias)
+  return %action_human
+}

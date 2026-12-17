@@ -1,0 +1,824 @@
+[
+  {
+    "key": "motionpro_180s",
+    "title": "新旧模型 · 三分钟精选",
+    "tag": "精选",
+    "body": "G1 / T2 / X2",
+    "desc": "10 段完整的 18 秒输入，每段重新初始化。上排为上批动态 48k，下排按章节切换本轮候选。第 7 段是未通过筛查的 RL 候选。前段展示改善，片尾保留反例。",
+    "ch": [
+      [
+        0,
+        "摆臂与手腕"
+      ],
+      [
+        18,
+        "快速侧移"
+      ],
+      [
+        36,
+        "行走与位移"
+      ],
+      [
+        54,
+        "大角度转身"
+      ],
+      [
+        72,
+        "开合跳 · 连续命中"
+      ],
+      [
+        90,
+        "开合跳 · 三体差异"
+      ],
+      [
+        108,
+        "RL 原始候选"
+      ],
+      [
+        126,
+        "下蹲变高"
+      ],
+      [
+        144,
+        "手臂动作 · 退步"
+      ],
+      [
+        162,
+        "转向 · 反例"
+      ]
+    ],
+    "src": "media/motionpro_180s.mp4",
+    "image": "media/motionpro_180s.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "180.000000",
+      "nb_frames": "4500"
+    },
+    "sha": "28c442c3783499fe6b48edceedacec1f9c95db1a7e323150ffc61b72bf44607c"
+  },
+  {
+    "key": "dynamic",
+    "title": "新动态 · 弓步与 12 章动作",
+    "tag": "新旧同屏",
+    "body": "G1 / T2 / X2",
+    "desc": "上排 Events 24k，下排为本轮候选。固定动作、轮换片段、低误差前三和高误差后三。画面按 14 点误差排序，含多种 RGB 输入。",
+    "ch": [
+      [
+        0.0,
+        "Curtsy lunge to crunch · 真人"
+      ],
+      [
+        19.7,
+        "Battle rope · G1"
+      ],
+      [
+        21.9,
+        "Dancer pose · T2"
+      ],
+      [
+        23.7,
+        "Cajon drum · 真人"
+      ],
+      [
+        26.9,
+        "Air hockey · G1"
+      ],
+      [
+        27.7,
+        "Javelin throw · T2"
+      ],
+      [
+        29.1,
+        "Dart throw · 真人"
+      ],
+      [
+        30.2,
+        "Air hockey · 真人"
+      ],
+      [
+        31.0,
+        "Hula hoop · 真人"
+      ],
+      [
+        32.3,
+        "Reverse lunge pulses · 真人"
+      ],
+      [
+        52.0,
+        "Standing crunch · 真人"
+      ],
+      [
+        71.7,
+        "Windsurfing · 真人"
+      ]
+    ],
+    "src": "media/dynamic.mp4",
+    "image": "media/dynamic.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "20/1",
+      "duration": "73.900000",
+      "nb_frames": "1478"
+    },
+    "sha": "4adcae3a8538d0c4fc1b385bc84a89146ff9e5714dff25f27fe9a9b54a2cc7bd"
+  },
+  {
+    "key": "balanced",
+    "title": "新均衡 · 战绳、标枪与反例",
+    "tag": "新旧同屏",
+    "body": "G1 / T2 / X2",
+    "desc": "上排 Events 24k，下排为本轮候选。固定动作、轮换片段、低误差前三和高误差后三。画面按 14 点误差排序，含多种 RGB 输入。",
+    "ch": [
+      [
+        0.0,
+        "Curtsy lunge to crunch · 真人"
+      ],
+      [
+        19.7,
+        "Battle rope · G1"
+      ],
+      [
+        21.9,
+        "Dancer pose · T2"
+      ],
+      [
+        23.7,
+        "Cajon drum · 真人"
+      ],
+      [
+        26.9,
+        "Air hockey · G1"
+      ],
+      [
+        27.7,
+        "Javelin throw · T2"
+      ],
+      [
+        29.1,
+        "Air hockey · 真人"
+      ],
+      [
+        29.9,
+        "Dart throw · 真人"
+      ],
+      [
+        31.0,
+        "Cleaning windows · 真人"
+      ],
+      [
+        32.8,
+        "Standing crunch · 真人"
+      ],
+      [
+        52.5,
+        "Reverse lunge pulses · 真人"
+      ],
+      [
+        72.2,
+        "Lunge with side reach · 真人"
+      ]
+    ],
+    "src": "media/balanced.mp4",
+    "image": "media/balanced.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "20/1",
+      "duration": "91.900000",
+      "nb_frames": "1838"
+    },
+    "sha": "22a42251efe0500bff5fd9c83af43dddb0c0cccbcace4a0cb7b0841675948d38"
+  },
+  {
+    "key": "jump_balanced",
+    "title": "新均衡 · 开合跳与侧移",
+    "tag": "新旧同屏",
+    "body": "G1 / T2 / X2",
+    "desc": "上排 Events 24k，下排为本轮候选。按同一机位呈现，空中计数以全身至少 50 ms 无接触为准。",
+    "ch": [
+      [
+        0.0,
+        "Jumping jacks"
+      ],
+      [
+        10.0,
+        "Jumping jacks"
+      ],
+      [
+        20.0,
+        "Lateral speed"
+      ],
+      [
+        30.0,
+        "Turning"
+      ]
+    ],
+    "src": "media/jump_balanced.mp4",
+    "image": "media/jump_balanced.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "40.000000",
+      "nb_frames": "1000"
+    },
+    "sha": "f140da8f58534a65bd46e3eee454f58f14ad5fde1ab42debedb8bf999ddc49cc"
+  },
+  {
+    "key": "jump_dynamic",
+    "title": "新动态 · 开合跳与转身",
+    "tag": "新旧同屏",
+    "body": "G1 / T2 / X2",
+    "desc": "上排 Events 24k，下排为本轮候选。按同一机位呈现，空中计数以全身至少 50 ms 无接触为准。",
+    "ch": [
+      [
+        0.0,
+        "Jumping jacks"
+      ],
+      [
+        10.0,
+        "Jumping jacks"
+      ],
+      [
+        20.0,
+        "Lateral speed"
+      ],
+      [
+        30.0,
+        "Turning"
+      ]
+    ],
+    "src": "media/jump_dynamic.mp4",
+    "image": "media/jump_dynamic.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "40.000000",
+      "nb_frames": "1000"
+    },
+    "sha": "eba0a4a897c7ba9fcf983a23bbe081008f6cba60c66ac52d5fc8f687fe72b30c"
+  },
+  {
+    "key": "fixed12",
+    "title": "十二构型 · 多路线回放",
+    "tag": "跨构型",
+    "body": "3 Morph + 9 SONIC",
+    "desc": "历史对照。前三体用 Events 和 Morph，其余九体走独立 SONIC 路线。FALL 后停在末帧，不能按画面做同模型排名。",
+    "ch": [
+      [
+        0.0,
+        "Ironing clothes"
+      ],
+      [
+        11.8,
+        "Roller skating"
+      ],
+      [
+        13.4,
+        "Blowing a balloon"
+      ],
+      [
+        16.1,
+        "Decorating a snowman"
+      ],
+      [
+        17.2,
+        "Sandboarding"
+      ],
+      [
+        18.4,
+        "Gym lunges"
+      ],
+      [
+        22.0,
+        "Shoulder stretch"
+      ],
+      [
+        25.2,
+        "Squat to hip opener"
+      ]
+    ],
+    "src": "media/fixed12.mp4",
+    "image": "media/fixed12.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "20/1",
+      "duration": "44.900000",
+      "nb_frames": "898"
+    },
+    "sha": "9d70ac9c770056096f57cddcd59d36df99e624e7b68d7b277605974fabb72a27"
+  },
+  {
+    "key": "gt5",
+    "title": "替换五点输入 · 执行对照",
+    "tag": "跨构型",
+    "body": "G1 / T2 / X2",
+    "desc": "历史诊断。上排 Events，下排给同一执行器参考五点。下排使用特权信息，只用于定位执行瓶颈。",
+    "ch": [
+      [
+        0,
+        "05 号"
+      ],
+      [
+        10,
+        "11 号"
+      ]
+    ],
+    "src": "media/gt5.mp4",
+    "image": "media/gt5.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "50/1",
+      "duration": "20.000000",
+      "nb_frames": "1000"
+    },
+    "sha": "47be7b5ffb53a66a6529dc51ca3230984da76a870f88bcc5264b0d0d335e92f1"
+  },
+  {
+    "key": "nine",
+    "title": "更多身体 · 控制路线差异",
+    "tag": "跨构型",
+    "body": "9 / 4 / 6 / 2 体",
+    "desc": "前 39.32 秒为 SONIC 闭环，接着是固定骨盆的关节预测，最后为两条不同路线。历史记录，非统一的零样本验证。",
+    "ch": [
+      [
+        0,
+        "九体"
+      ],
+      [
+        16,
+        "四体细看"
+      ],
+      [
+        39.32,
+        "六体关节预测"
+      ],
+      [
+        51.32,
+        "H1 与 T1"
+      ]
+    ],
+    "src": "media/nine.mp4",
+    "image": "media/nine.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "54.920000",
+      "nb_frames": "1373"
+    },
+    "sha": "f13d0a327362153b5f486d8120b23e562007518747d7908ca22875f703de76f9"
+  },
+  {
+    "key": "dev00",
+    "title": "摆臂与手腕",
+    "tag": "完整片段",
+    "body": "G1 / T2 / X2",
+    "desc": "mpdev06_arm_motion_v2 · 种子 2。上排为上批动态，下排为新均衡。三体 12 点均值 73.5 → 66.7 mm。每格 Air 计数只看前 0.5–10 秒。",
+    "ch": [],
+    "src": "media/dev00.mp4",
+    "image": "media/dev00.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "18.000000",
+      "nb_frames": "450"
+    },
+    "sha": "1456b812293b81baaed430db9442e96c0abcf9ab2d816bc82929f382a3661a9a"
+  },
+  {
+    "key": "dev01",
+    "title": "快速侧移",
+    "tag": "完整片段",
+    "body": "G1 / T2 / X2",
+    "desc": "mpdev08_lateral_speed_v3 · 种子 2。上排为上批动态，下排为新均衡。三体 12 点均值 85.7 → 77.4 mm。每格 Air 计数只看前 0.5–10 秒。",
+    "ch": [],
+    "src": "media/dev01.mp4",
+    "image": "media/dev01.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "18.000000",
+      "nb_frames": "450"
+    },
+    "sha": "83b36d0dfac5a3c3c1adf4a1a7fe22ff7fa09ff7479f424dbf5436d571ec3dd1"
+  },
+  {
+    "key": "dev02",
+    "title": "行走与位移",
+    "tag": "完整片段",
+    "body": "G1 / T2 / X2",
+    "desc": "mpdev01_xy_path_v0 · 种子 2。上排为上批动态，下排为新动态。三体 12 点均值 83.5 → 80.3 mm。每格 Air 计数只看前 0.5–10 秒。",
+    "ch": [],
+    "src": "media/dev02.mp4",
+    "image": "media/dev02.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "18.000000",
+      "nb_frames": "450"
+    },
+    "sha": "c5a3cc0e22a4e78c02375cf82ecaec2810c4e9262cced82a329cf42c30d8017f"
+  },
+  {
+    "key": "dev03",
+    "title": "大角度转身",
+    "tag": "完整片段",
+    "body": "G1 / T2 / X2",
+    "desc": "mpdev09_turning_v3 · 种子 2。上排为上批动态，下排为新动态。三体 12 点均值 97.0 → 80.5 mm。每格 Air 计数只看前 0.5–10 秒。",
+    "ch": [],
+    "src": "media/dev03.mp4",
+    "image": "media/dev03.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "18.000000",
+      "nb_frames": "450"
+    },
+    "sha": "e0c1723598d549fb7cb5f88cdc8dfd222cd25ba80d2b95d84d7b09f319d7346c"
+  },
+  {
+    "key": "dev04",
+    "title": "开合跳 · 连续命中",
+    "tag": "跳跃与 RL",
+    "body": "G1 / T2 / X2",
+    "desc": "mpdev05_leg_motion_v0 · 种子 7。上排为上批动态，下排为新均衡。三体 12 点均值 77.4 → 79.8 mm。每格 Air 计数只看前 0.5–10 秒。",
+    "ch": [],
+    "src": "media/dev04.mp4",
+    "image": "media/dev04.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "18.000000",
+      "nb_frames": "450"
+    },
+    "sha": "3784ccbae4fb2f64344cf195e54d43b94a42a6ace636c6d8a3fff7677a925c02"
+  },
+  {
+    "key": "dev05",
+    "title": "开合跳 · 三体差异",
+    "tag": "跳跃与 RL",
+    "body": "G1 / T2 / X2",
+    "desc": "mpdev11_leg_motion_v3 · 种子 17。上排为上批动态，下排为新均衡。三体 12 点均值 84.6 → 81.1 mm。每格 Air 计数只看前 0.5–10 秒。",
+    "ch": [],
+    "src": "media/dev05.mp4",
+    "image": "media/dev05.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "18.000000",
+      "nb_frames": "450"
+    },
+    "sha": "bab21181349ed5a7fe196184c189a9765975b685cc69684e26f5bc747a2e54c9"
+  },
+  {
+    "key": "dev06",
+    "title": "RL 原始候选",
+    "tag": "跳跃与 RL",
+    "body": "G1 / T2 / X2",
+    "desc": "mpdev05_leg_motion_v1 · 种子 2。上排为上批动态，下排为未获准启用的 RL 原始候选。三体 12 点均值 86.1 → 85.7 mm。每格 Air 计数只看前 0.5–10 秒。",
+    "ch": [],
+    "src": "media/dev06.mp4",
+    "image": "media/dev06.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "18.000000",
+      "nb_frames": "450"
+    },
+    "sha": "c8c927c7d2697b83dd35b5cee61f9d617857936720d0f90d1a1dde41d122a575"
+  },
+  {
+    "key": "dev07",
+    "title": "下蹲变高",
+    "tag": "完整片段",
+    "body": "G1 / T2 / X2",
+    "desc": "mpdev04_height_change_v0 · 种子 2。上排为上批动态，下排为新均衡。三体 12 点均值 120.4 → 108.0 mm。每格 Air 计数只看前 0.5–10 秒。",
+    "ch": [],
+    "src": "media/dev07.mp4",
+    "image": "media/dev07.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "18.000000",
+      "nb_frames": "450"
+    },
+    "sha": "f124480127958aeee4e60c8093e2681cd0cc07f0ee21c5a4f8751913bc90a681"
+  },
+  {
+    "key": "dev08",
+    "title": "手臂动作 · 退步",
+    "tag": "完整片段",
+    "body": "G1 / T2 / X2",
+    "desc": "mpdev12_arm_motion_v0 · 种子 2。上排为上批动态，下排为新动态。三体 12 点均值 80.3 → 91.3 mm。每格 Air 计数只看前 0.5–10 秒。",
+    "ch": [],
+    "src": "media/dev08.mp4",
+    "image": "media/dev08.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "18.000000",
+      "nb_frames": "450"
+    },
+    "sha": "61f2601cdde3c554de7ec2a00ac6016951a888c8295c6196e49351dee5427dd4"
+  },
+  {
+    "key": "dev09",
+    "title": "转向 · 反例",
+    "tag": "完整片段",
+    "body": "G1 / T2 / X2",
+    "desc": "mpdev03_turning_v1 · 种子 2。上排为上批动态，下排为新动态。三体 12 点均值 91.9 → 82.4 mm。每格 Air 计数只看前 0.5–10 秒。",
+    "ch": [],
+    "src": "media/dev09.mp4",
+    "image": "media/dev09.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "18.000000",
+      "nb_frames": "450"
+    },
+    "sha": "5516a7d46aa3a589091757991793d031a8ed78e75c64ebdad08f03004749d75d"
+  },
+  {
+    "key": "previous0",
+    "title": "12.16 · 三模型慢放",
+    "tag": "上批回看",
+    "body": "历史对照",
+    "desc": "从左到右为真人输入、旧版 Events、均衡版、动态版。红框标记连续至少 50 ms 的全身离地。片段按现象挑选，只用于定位问题。",
+    "ch": [
+      [
+        0,
+        "T2 · 机位 1 · 离地 135 ms"
+      ],
+      [
+        4,
+        "T2 · 同时刻换机位 2 · 仅 5 ms"
+      ],
+      [
+        8,
+        "G1 · 离地 60 ms"
+      ],
+      [
+        12,
+        "T2 · 同一输入 · 最长 125 ms"
+      ],
+      [
+        16,
+        "X2 · 同一输入 · 仅 5 ms"
+      ]
+    ],
+    "src": "media/previous0.mp4",
+    "image": "media/previous0.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "20.000000",
+      "nb_frames": "500"
+    },
+    "sha": "3151ff433c004284d3cf857553451e34549e51c67aa1117c778bd7dde3ea67ad"
+  },
+  {
+    "key": "previous1",
+    "title": "12.16 · 动态版 · 原速",
+    "tag": "上批回看",
+    "body": "历史对照",
+    "desc": "上排为旧版，下排为动态版。三列依次为 G1、T2、X2。第一次 T2 离地在 1.91 秒前后。",
+    "ch": [
+      [
+        0.0,
+        "开合跳 05"
+      ],
+      [
+        10.0,
+        "开合跳 11"
+      ],
+      [
+        20.0,
+        "侧移 02"
+      ],
+      [
+        30.0,
+        "转向 09"
+      ]
+    ],
+    "src": "media/previous1.mp4",
+    "image": "media/previous1.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "40.000000",
+      "nb_frames": "1000"
+    },
+    "sha": "086e63ff59aef7b334561d1fbf51ad1cebd4b8d5df74cb6eb9c7f26441d881cf"
+  },
+  {
+    "key": "previous2",
+    "title": "12.16 · 均衡版 · 原速",
+    "tag": "上批回看",
+    "body": "历史对照",
+    "desc": "上排为旧版，下排为均衡版。均衡版更能跟上节奏，但这两段仍没有持续至少 50 ms 的离地。",
+    "ch": [
+      [
+        0.0,
+        "开合跳 05"
+      ],
+      [
+        10.0,
+        "开合跳 11"
+      ],
+      [
+        20.0,
+        "侧移 02"
+      ],
+      [
+        30.0,
+        "转向 09"
+      ]
+    ],
+    "src": "media/previous2.mp4",
+    "image": "media/previous2.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "25/1",
+      "duration": "40.000000",
+      "nb_frames": "1000"
+    },
+    "sha": "723de6c20b3a45b0583e9893fd927a90b08576b83c7a1b9e747d938ae841c5b8"
+  },
+  {
+    "key": "previous3",
+    "title": "12.16 · 均衡版 · 扩展动作",
+    "tag": "上批回看",
+    "body": "历史对照",
+    "desc": "上排为旧版，下排为均衡版。包括三类 RGB 输入。选片有好有坏，种子 2 的平均改善高于三个种子的均值。",
+    "ch": [
+      [
+        0.0,
+        "回归 · Curtsy lunge to crunch  /  真人"
+      ],
+      [
+        19.7,
+        "回归 · Battle rope  /  G1"
+      ],
+      [
+        21.9,
+        "回归 · Dancer pose  /  T2"
+      ],
+      [
+        23.7,
+        "轮换 · Cajon drum  /  真人"
+      ],
+      [
+        26.9,
+        "轮换 · Air hockey  /  G1"
+      ],
+      [
+        27.7,
+        "轮换 · Javelin throw  /  T2"
+      ],
+      [
+        29.1,
+        "低误差 · Air hockey  /  真人"
+      ],
+      [
+        29.9,
+        "低误差 · Dart throw  /  真人"
+      ],
+      [
+        31.0,
+        "低误差 · Hula hoop  /  真人"
+      ],
+      [
+        32.3,
+        "高误差 · Reverse lunge pulses  /  真人"
+      ],
+      [
+        52.0,
+        "高误差 · Lunge with side reach  /  真人"
+      ],
+      [
+        71.7,
+        "高误差 · Javelin throw  /  真人"
+      ]
+    ],
+    "src": "media/previous3.mp4",
+    "image": "media/previous3.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "20/1",
+      "duration": "73.100000",
+      "nb_frames": "1462"
+    },
+    "sha": "84185f7dda6bb6f06b69d60bd874b0d024802e10af47a3ce171870259fbaa3f6"
+  },
+  {
+    "key": "previous4",
+    "title": "12.16 · 动态版 · 扩展动作",
+    "tag": "上批回看",
+    "body": "历史对照",
+    "desc": "上排为旧版，下排为动态版。观察战绳、弓步和上肢跟随的取舍。",
+    "ch": [
+      [
+        0.0,
+        "回归 · Curtsy lunge to crunch  /  真人"
+      ],
+      [
+        19.7,
+        "回归 · Battle rope  /  G1"
+      ],
+      [
+        21.9,
+        "回归 · Dancer pose  /  T2"
+      ],
+      [
+        23.7,
+        "轮换 · Cajon drum  /  真人"
+      ],
+      [
+        26.9,
+        "轮换 · Air hockey  /  G1"
+      ],
+      [
+        27.7,
+        "轮换 · Javelin throw  /  T2"
+      ],
+      [
+        29.1,
+        "低误差 · Air hockey  /  真人"
+      ],
+      [
+        29.9,
+        "低误差 · Double bass  /  真人"
+      ],
+      [
+        32.0,
+        "低误差 · Mopping  /  真人"
+      ],
+      [
+        34.2,
+        "高误差 · Reverse lunge pulses  /  真人"
+      ],
+      [
+        53.9,
+        "高误差 · Lunge with side reach  /  真人"
+      ],
+      [
+        73.6,
+        "高误差 · Javelin throw  /  真人"
+      ]
+    ],
+    "src": "media/previous4.mp4",
+    "image": "media/previous4.jpg",
+    "meta": {
+      "codec_name": "h264",
+      "width": 1280,
+      "height": 720,
+      "avg_frame_rate": "20/1",
+      "duration": "75.000000",
+      "nb_frames": "1500"
+    },
+    "sha": "64108d4d95750e266051a5330518ff8e90350dfb33abaf97ac602cf9e97e46c5"
+  }
+]

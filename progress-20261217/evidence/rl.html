@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>闭环强化学习 · 12 月 16 日 · Video2Action</title><style>@font-face{font-family:SC;src:url(../evidence/sc-Regular.woff)}*{box-sizing:border-box}html{background:#0d1117;color:#e2e9f2;font:16px/1.85 system-ui,SC,sans-serif}body{margin:auto;padding:32px 5vw 90px;max-width:1300px}h1,h2{line-height:1.45}h1{font-size:clamp(22px,4vw,34px)}h2{border-top:1px solid #273641;padding-top:24px;margin-top:36px}a{color:#62dfbc;text-decoration:none}table{display:block;width:fit-content;max-width:100%;overflow:auto;border-collapse:collapse;background:#121c26;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:8px 12px;border-bottom:1px solid #32404c;white-space:nowrap}th{background:#1c2c3d}pre{padding:20px;background:#13202d;overflow:auto}code{color:#a8caff}p,li{overflow-wrap:anywhere}li{margin-bottom:.6em}</style><body><a href="../index.html">← Video2Action　/　返回研究进度</a><h1>闭环强化学习 · 12 月 16 日</h1>
+<p>正式调度回执 · 模型及轨迹目录 · 训练池选取明细 · 断点验证</p>
+<p>本轮在 CPU MuJoCo 上训练小型关节目标残差，专查预测表征改善后，执行端还有多少可恢复空间。冻结 RGB 预测器、原始 Morph ONNX 策略、力矩速度曲线、PD 与全部执行限制。每类预报器各有独立试验，闭环奖励由实际执行轨迹计算。策略最终是否启用以每次运行的 enabled 及两个独立守门结果为准。未接真实机器人。</p>
+<h2>为什么这样做</h2>
+<p>上一轮中，X2 的骨盆节奏已有改善，仍未稳定离地。现在保持输入预测不变，用左右腿共享的 27 个可学习参数调整髋、膝、踝俯仰目标，比较不同身体的响应。策略观测包含已收到的十步预测窗口中的骨盆和下侧踝垂向变化、陀螺读数、关节速度及当前目标误差。其余关节不改动。输出经双曲正切及平滑，髋、膝、踝分别最多改动 0.095、0.150、0.115 rad，每个控制步至多改变 0.055 rad。低运动量时自动衰减。人体真值、足压与仿真接触只用于选取 TRAIN 样本、计算回报和评测，执行策略无法读取。</p>
+<p>原始模型与适配策略均从官方站姿启动。视觉每秒 10 帧，延迟固定 100 ms，因果八帧历史输入，50 Hz 控制，200 Hz 物理。每个完整回合 7.5 秒。按录制编号将 TRAIN 再分为拟合、守门、终检，三组互斥。原视觉模型见过此训练池，不能用这里的成绩证明未见动作泛化。选模没有读取 MotionPRO 录像留出或 TEST。</p>
+<table>
+<thead>
+<tr>
+<th>子集</th>
+<th style="text-align: right;">独立录制总数</th>
+<th style="text-align: right;">动态轨迹</th>
+<th style="text-align: right;">非跳控制轨迹</th>
+<th style="text-align: right;">重复抬足与卸载候选</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>拟合</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">52</td>
+<td style="text-align: right;">48</td>
+<td style="text-align: right;">198</td>
+</tr>
+<tr>
+<td>守门</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">37</td>
+</tr>
+<tr>
+<td>终检</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">31</td>
+</tr>
+</tbody>
+</table>
+<p>拟合使用两机位，后两组各窗只取一个机位。动态候选要求双足标记同时超过各自低位 4 cm 至少三帧，附近有源足压正权重。非跳控制窗无足压正标记、无该抬足事件。所有标签均为训练代理。事件与机位不可视为独立样本。</p>
+<h2>优化与验收</h2>
+<p>每轮采样 6 个参数扰动方向，4 个动态片段和 2 个非跳片段。每个方向的正负策略重置到相同片段、初始姿态和时钟，各自重新闭环。用镜像回报差估计高斯参数分布均值梯度，差值裁剪至 ±0.55，再由 Adam 更新。梯度来源是实际物理回报。每轮保存两侧回报、随机扰动、梯度、更新后参数、优化器和采样状态，支持按轮恢复。</p>
+<p>动态奖励包括源骨盆和踝高度同步、去均值高度误差、离地前上升速度、事件与压力支持的无接触时长、±120 ms 内的一对一匹配。离地要求全身至少 50 ms 无地面接触。通用惩罚包含十二点误差、手腕误差、水平路径、支撑足滑、无关腾空、残差幅度及变化。跌倒另有至少 10 分惩罚。</p>
+<p>每四分之一训练进度在守门组验证。候选不得新增跌倒或无关离地，每组共同完整率至少 65%，十二点、腕、踝、水平路径和足滑的退化不超过 2、4、4、30 mm 和 0.2 mm/步。动态候选不能丢失离地命中，骨盆相关至多下降 0.025，高度误差至多增加 0.10 cm，同时必须有命中增多、相关增加超过 0.015 或高度误差减少超过 0.05 cm 之一。按动态与非跳 7 比 3 的加权回报必须优于原模型。守门优先，再按收益选一次。独立终检只允许否决，不能重新挑选。</p>
+<p>每个目录保留 candidate.json 供诊断。只有两道检查都通过时 policy.json 才导出非零残差，未通过则只运行原始控制器。seed 2 的动态分支另用固定 MotionPRO 视频独立比较，结果不得回流。本轮未将控制仿真视为真机通过证据。</p>
+<h2>预检</h2>
+<p>三体各验证 110 步，零残差与原始策略逐元素一致，部署包装器与训练时的非零残差轨迹也逐元素一致。X2 预检 2 次更新、8 个拟合回合、12,000 个物理子步，选中的候选在终检未达标，已自动回退。中断后恢复验证参数、Adam 状态、随机数状态和导出策略完全相同。以上仅验证实现。</p></body></html>

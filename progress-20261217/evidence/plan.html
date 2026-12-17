@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>12 月 16 日夜间实验预注册 · Video2Action</title><style>@font-face{font-family:SC;src:url(../evidence/sc-Regular.woff)}*{box-sizing:border-box}html{background:#0d1117;color:#e2e9f2;font:16px/1.85 system-ui,SC,sans-serif}body{margin:auto;padding:32px 5vw 90px;max-width:1300px}h1,h2{line-height:1.45}h1{font-size:clamp(22px,4vw,34px)}h2{border-top:1px solid #273641;padding-top:24px;margin-top:36px}a{color:#62dfbc;text-decoration:none}table{display:block;width:fit-content;max-width:100%;overflow:auto;border-collapse:collapse;background:#121c26;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:8px 12px;border-bottom:1px solid #32404c;white-space:nowrap}th{background:#1c2c3d}pre{padding:20px;background:#13202d;overflow:auto}code{color:#a8caff}p,li{overflow-wrap:anywhere}li{margin-bottom:.6em}</style><body><a href="../index.html">← Video2Action　/　返回研究进度</a><h1>12 月 16 日夜间实验预注册</h1>
+<p>目标是提高高动态模仿、真实仿真腾空和落地质量，尤其关注 X2，同时保留非跳精度和实时性。原始输入始终为真人、G1、T2 三种 RGB，X2 仅在执行端使用。执行侧 RL 明确用到 X2 仿真反馈，不能将其表述为对全新身体的零样本迁移。未开启 TEST，不改默认部署。</p>
+<p><a href="../README.html">进展</a> · 初始训练图 · 主图 · 强化学习图 · 上批回顾</p>
+<h2>预测端</h2>
+<p>同一 2,110,071 个 TRAIN 锚点池，训练按有上限的混合采样，batch 1024，短序列 batch 24，三随机种子 2、7、17。每种方案每个种子跑一条，保留早晚两份权重供评估。共 111 个训练，3,600,000 次优化器更新。更新数量不是独立视频数。本轮不引入新采集视频。</p>
+<table>
+<thead>
+<tr>
+<th>实验</th>
+<th style="text-align: right;">每个种子方案数</th>
+<th style="text-align: right;">每条步数</th>
+<th>比较内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第一批</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">48,000</td>
+<td>注意力与多尺度时序，各比较真实足压加权与错时加权</td>
+</tr>
+<tr>
+<td>重新训练</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">48,000</td>
+<td>emb3 与注意力各跑载荷辅助、同分布错时、教师、多视角、载荷加教师和三项联合</td>
+</tr>
+<tr>
+<td>继续训练</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">24,000</td>
+<td>从 Events 24k、上一批均衡 24k、动态 48k 出发，各跑基础、载荷、错时、教师、联合</td>
+</tr>
+<tr>
+<td>梯度冲突</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">12,000</td>
+<td>上述三个起点分别对比联合优化与负梯度投影</td>
+</tr>
+</tbody>
+</table>
+<p>训练侧重建足压、变化和卸载时机。对照保留样本总量并错开时间，用来识别模型是否学到了事件时机。来自 96 条 TRAIN 录制的 6,690 个窗，双机位共 483,712 对有效观测。时间一致性只在训练中需要两路输入。辅助头不进入推理。冻结同种子 Events 教师用于普通动作的腕、水平轨迹和朝向。详见损失和断点说明。</p>
+<h2>闭环执行</h2>
+<p><a href="rl.html">RL 方案</a> 独立于预测端并行。以三个旧预测器的种子 2 固定输出，各建 136 条 TRAIN 轨迹，拟合、筛选、复核按录制互斥。三体各用 3 个优化种子，27 个 96 轮实验，动态父模型的 X2 额外 3 个 192 轮实验。每轮 6 对正反采样，共 38,016 个训练回合，不计守门回放。CPU MuJoCo 做真实闭环策略搜索，50 Hz 目标，200 Hz 物理。冻结 Morph 和执行限制，RL 学 27 个参数。两级训练内部检查均通过才给实时实验启用，否则输出零修正，保留候选供诊断。</p>
+<p>固定上一批动态 48k 的预测及 RL 种子 2，按三体、四机位做 12 份独立回放，每份 12 条。以原始轨迹逐值复现为前提，比较原控制器与原始 RL 候选。结合骨盆高度、时序、踝误差、至少 50 ms 全身离地、回地与随后 500 ms 观察、落地峰值、非跳误触发和逐例精度判断可恢复的执行误差。内部阈值只用于训练实验，外部不退步复核独立进行。若策略回退，实时组仅代表实际启用的策略。此处不能单独证明所有剩余误差都来自 latent。</p>
+<h2>选择和验收</h2>
+<ul>
+<li>先做 222 份固定 DEV（每份 72 条），同种子、同身体、同输入逐例对照 Events。优先无新增跌倒、全局位置与上肢/腕/踝及逐体位置不退，然后按固定的均衡和动态加权指标排序。两条诊断分支来源不同。没有达到门槛的候选也可以诊断，报告明确标记。仅使用固定 DEV 选模，不用受保护的 MotionPRO 回放反选。</li>
+<li>120 份扩展 DEV（每份 216 条），261 份 MotionPRO 诊断（225 份快速、36 份完整机位）。最终复核 3 个模型 × 3 个种子 × (216+4×36) 共 3,240 条。另有 4 组同屏对照，均取已保存的物理轨迹。固定 100 ms 输入延迟的回放只评价动作。四机位来自同一录制，不能当作四种独立动作。</li>
+<li>精度门槛为各动作族、输入或机位、构型及交叉组合的指标均无退步，无新增失败，缺必须指标也不通过。另报逐例差值和退步幅度，微小数值波动也会被列出。跳跃分开报告人体抬足候选及压力卸载候选的 ±120 ms 匹配，两者均为代理信号。</li>
+<li>所有离线训练、RL、评估和视频结束后释放训练锁。独占一张可用物理卡，逐次播放未经特征缓存的 RGB，通过真实 ROS 2 传输至仿真。每个输入内使用同一张卡，顺序轮换。六个输入含开合跳 05 和 11、转向、真人深蹲、T2 举铁和 G1 深蹲。五组均使用种子 2，包括 Events、本轮均衡、本轮动态、上批动态及其可用 RL 修正。30 次单流，每次三体，总计 90 路。6 号及以上禁用。</li>
+<li>每组要求 18/18 路满足 P95 ≤150 ms、P99 ≤250 ms、有效视觉 ≥9.5 Hz、控制 ≥49 Hz、过期 ≤1%、首包 ≤250 ms、全程运行。另报相对基线的严格与容差指标，综合结论使用严格判定和五项时延/频率/过期的逐路不退步对照。完整报告含分段计时。此验收未经过真机相机、总线或实体执行器。</li>
+<li>时间按 12 月 17 日上午规划，预计训练后仍需约 1–2 小时完成末段筛选、渲染与实时验收。没有定时删项，出现共享盘抖动、外部占卡或失败重试时顺延。</li>
+</ul>
+<h2>数量与并行</h2>
+<p>首批 12 项和 RL 33 项使用各自的签名，主图 720 项包括 99 个训练、222 份固定、120 份扩展、261 份 MotionPRO、12 份 RL 独立复核、4 个视频、1 次候选选择和 1 次精度判定。合计 765 个离线任务，另计 30 次流式验收。CPU 和 GPU 分队列，训练最多 2 个任务共享一张卡，依显存、负载和外来进程动态决定。主图最多 26 个 CPU 作业，RL 队列最多 10 个作业各 3 个仿真 worker。无保活以外的外部进程才可接新 GPU 任务。任务超时、故障恢复、拒绝签名变化与回执检查由脱离客户端的监督进程负责。</p></body></html>

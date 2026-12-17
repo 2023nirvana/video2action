@@ -1,0 +1,736 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>最终候选逐项验收 · Video2Action</title><style>@font-face{font-family:SC;src:url(../evidence/sc-Regular.woff)}*{box-sizing:border-box}html{background:#0d1117;color:#e2e9f2;font:16px/1.85 system-ui,SC,sans-serif}body{margin:auto;padding:32px 5vw 90px;max-width:1300px}h1,h2{line-height:1.45}h1{font-size:clamp(22px,4vw,34px)}h2{border-top:1px solid #273641;padding-top:24px;margin-top:36px}a{color:#62dfbc;text-decoration:none}table{display:block;width:fit-content;max-width:100%;overflow:auto;border-collapse:collapse;background:#121c26;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:8px 12px;border-bottom:1px solid #32404c;white-space:nowrap}th{background:#1c2c3d}pre{padding:20px;background:#13202d;overflow:auto}code{color:#a8caff}p,li{overflow-wrap:anywhere}li{margin-bottom:.6em}</style><body><a href="../index.html">← Video2Action　/　返回研究进度</a><h1>最终候选逐项验收</h1>
+<p>数据目录 <code>实验归档</code>。仅检查 DEV 上已经固定的候选。无重新选模，无 TEST 访问。</p>
+<table>
+<thead>
+<tr>
+<th>候选</th>
+<th>逐组通过</th>
+<th>逐例通过</th>
+<th style="text-align: right;">新增失败</th>
+<th style="text-align: right;">恢复</th>
+<th style="text-align: right;">原失败且更短</th>
+<th style="text-align: right;">退步组指标数</th>
+<th style="text-align: right;">至少一项退步的执行数</th>
+<th style="text-align: right;">缺失组指标数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均衡</td>
+<td>未通过</td>
+<td>未通过</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">6097</td>
+<td style="text-align: right;">1070</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>未通过</td>
+<td>未通过</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">5681</td>
+<td style="text-align: right;">1075</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>新增失败按同一种子、同源片段、同输入或机位、同执行构型逐条检查。原先失败的轨迹若又提前中止，也会否决。成功数增加无法抵消新增失败。精度只在每个候选与参考均完成、且物理对照也完成的交集计算，各候选分母可能不同。</p>
+<p>每组逐项检查总体、种子、家族、构型、输入或机位，以及家族、构型、输入或机位之间全部两两及三者组合。误差和滑步越低越好，相关性、触地 F1、抬腿侧别正确率、事件匹配数越高越好。原始幅度和根高命令幅度及其相关性仅解释，身体幅度按绝对误差判定。任何一组退步或必需指标缺失均不通过。逐例通过还要求每条轨迹所有可比指标均无退步。无数值容差，按未四舍五入数据比较，适合审查细小权衡。分组重叠，不能把退步项数当作独立样本量或统计显著性。</p>
+<p><a href="by_metric.csv">所有分组与方向</a> · <a href="regressions.csv">逐项退步与缺失</a> · <a href="pairs.csv">每次执行差值及退步项</a> · <a href="transitions.csv">未完成及变化</a> · 输入摘要</p>
+<h2>成功数与配对数</h2>
+<table>
+<thead>
+<tr>
+<th>候选</th>
+<th>分区</th>
+<th style="text-align: right;">总数</th>
+<th style="text-align: right;">参考完成</th>
+<th style="text-align: right;">候选完成</th>
+<th style="text-align: right;">精度共同完成</th>
+<th style="text-align: right;">新增失败</th>
+<th style="text-align: right;">恢复</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均衡</td>
+<td>扩展集</td>
+<td style="text-align: right;">648</td>
+<td style="text-align: right;">648</td>
+<td style="text-align: right;">648</td>
+<td style="text-align: right;">648</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>MotionPRO 非跳</td>
+<td style="text-align: right;">360</td>
+<td style="text-align: right;">359</td>
+<td style="text-align: right;">360</td>
+<td style="text-align: right;">359</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>MotionPRO 开合跳</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>扩展集</td>
+<td style="text-align: right;">648</td>
+<td style="text-align: right;">648</td>
+<td style="text-align: right;">648</td>
+<td style="text-align: right;">648</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>MotionPRO 非跳</td>
+<td style="text-align: right;">360</td>
+<td style="text-align: right;">359</td>
+<td style="text-align: right;">360</td>
+<td style="text-align: right;">359</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>MotionPRO 开合跳</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<h2>参考 → 候选</h2>
+<p>每个单元格为同一交集。位置用 mm，角度用 °，振幅用 cm。扩展集为同构型物理参考的根相对 14 点误差，踝与腕列为左右踝高度差的平均绝对误差与腕部垂直活动范围误差。MotionPRO 为对照人体的 12 点误差、分部位误差及水平根误差。12 点均采用 G1 骨长归一化，无时间或偏航对齐。踝命令误差取预测窗口的踝姿态偏差，与执行器关节跟踪误差分开，不能跨表直接比较绝对值。输入延迟设为 100 ms，缓存 RGB 特征，不用于端到端延迟结论。</p>
+<h3>扩展集 24 个动作家族</h3>
+<table>
+<thead>
+<tr>
+<th>候选</th>
+<th>构型</th>
+<th style="text-align: right;">14 点</th>
+<th style="text-align: right;">上肢</th>
+<th style="text-align: right;">踝</th>
+<th style="text-align: right;">腕</th>
+<th style="text-align: right;">根 XY</th>
+<th style="text-align: right;">航向</th>
+<th style="text-align: right;">滑步 m/s</th>
+<th style="text-align: right;">触地 F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均衡</td>
+<td>全部</td>
+<td style="text-align: right;">68.14→67.90</td>
+<td style="text-align: right;">117.09→117.24</td>
+<td style="text-align: right;">31.23→32.59</td>
+<td style="text-align: right;">71.57→70.59</td>
+<td style="text-align: right;">175.02→163.48</td>
+<td style="text-align: right;">9.29→9.50</td>
+<td style="text-align: right;">0.0473→0.0505</td>
+<td style="text-align: right;">0.9086→0.9034</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>g1_amber</td>
+<td style="text-align: right;">63.98→63.55</td>
+<td style="text-align: right;">107.83→107.73</td>
+<td style="text-align: right;">32.68→31.60</td>
+<td style="text-align: right;">63.83→63.86</td>
+<td style="text-align: right;">185.55→173.31</td>
+<td style="text-align: right;">9.15→9.32</td>
+<td style="text-align: right;">0.0442→0.0482</td>
+<td style="text-align: right;">0.9034→0.8983</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>t2</td>
+<td style="text-align: right;">73.17→72.74</td>
+<td style="text-align: right;">121.74→121.83</td>
+<td style="text-align: right;">34.26→37.41</td>
+<td style="text-align: right;">76.93→76.26</td>
+<td style="text-align: right;">173.43→164.96</td>
+<td style="text-align: right;">9.76→9.93</td>
+<td style="text-align: right;">0.0478→0.0505</td>
+<td style="text-align: right;">0.9111→0.9042</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>x2</td>
+<td style="text-align: right;">67.27→67.42</td>
+<td style="text-align: right;">121.68→122.17</td>
+<td style="text-align: right;">26.77→28.75</td>
+<td style="text-align: right;">73.94→71.65</td>
+<td style="text-align: right;">166.08→152.18</td>
+<td style="text-align: right;">8.95→9.26</td>
+<td style="text-align: right;">0.0499→0.0528</td>
+<td style="text-align: right;">0.9111→0.9076</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>全部</td>
+<td style="text-align: right;">68.14→66.63</td>
+<td style="text-align: right;">117.09→114.33</td>
+<td style="text-align: right;">31.23→32.84</td>
+<td style="text-align: right;">71.57→71.72</td>
+<td style="text-align: right;">175.02→170.52</td>
+<td style="text-align: right;">9.29→8.79</td>
+<td style="text-align: right;">0.0473→0.0495</td>
+<td style="text-align: right;">0.9086→0.9069</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>g1_amber</td>
+<td style="text-align: right;">63.98→62.34</td>
+<td style="text-align: right;">107.83→105.11</td>
+<td style="text-align: right;">32.68→32.28</td>
+<td style="text-align: right;">63.83→63.98</td>
+<td style="text-align: right;">185.55→172.21</td>
+<td style="text-align: right;">9.15→8.54</td>
+<td style="text-align: right;">0.0442→0.0472</td>
+<td style="text-align: right;">0.9034→0.9026</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>t2</td>
+<td style="text-align: right;">73.17→71.68</td>
+<td style="text-align: right;">121.74→118.67</td>
+<td style="text-align: right;">34.26→37.27</td>
+<td style="text-align: right;">76.93→77.00</td>
+<td style="text-align: right;">173.43→179.84</td>
+<td style="text-align: right;">9.76→9.35</td>
+<td style="text-align: right;">0.0478→0.0498</td>
+<td style="text-align: right;">0.9111→0.9075</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>x2</td>
+<td style="text-align: right;">67.27→65.87</td>
+<td style="text-align: right;">121.68→119.20</td>
+<td style="text-align: right;">26.77→28.97</td>
+<td style="text-align: right;">73.94→74.16</td>
+<td style="text-align: right;">166.08→159.52</td>
+<td style="text-align: right;">8.95→8.48</td>
+<td style="text-align: right;">0.0499→0.0515</td>
+<td style="text-align: right;">0.9111→0.9106</td>
+</tr>
+</tbody>
+</table>
+<h3>扩展集关节、终点和高抬腿切片</h3>
+<table>
+<thead>
+<tr>
+<th>候选</th>
+<th>构型</th>
+<th style="text-align: right;">关节 rad</th>
+<th style="text-align: right;">速度 rad/s</th>
+<th style="text-align: right;">加速度 rad/s²</th>
+<th style="text-align: right;">根终点</th>
+<th style="text-align: right;">幅度比误差</th>
+<th style="text-align: right;">踝峰值差</th>
+<th style="text-align: right;">高抬腿误差</th>
+<th style="text-align: right;">抬腿侧正确率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均衡</td>
+<td>全部</td>
+<td style="text-align: right;">0.23→0.23</td>
+<td style="text-align: right;">0.91→0.94</td>
+<td style="text-align: right;">22.16→22.83</td>
+<td style="text-align: right;">291.61→275.13</td>
+<td style="text-align: right;">0.15→0.15</td>
+<td style="text-align: right;">49.61→56.56</td>
+<td style="text-align: right;">144.11→148.63</td>
+<td style="text-align: right;">0.89→0.85</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>g1_amber</td>
+<td style="text-align: right;">0.24→0.24</td>
+<td style="text-align: right;">0.96→0.98</td>
+<td style="text-align: right;">24.45→25.28</td>
+<td style="text-align: right;">316.49→296.29</td>
+<td style="text-align: right;">0.15→0.15</td>
+<td style="text-align: right;">55.20→59.26</td>
+<td style="text-align: right;">157.14→149.72</td>
+<td style="text-align: right;">0.89→0.85</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>t2</td>
+<td style="text-align: right;">0.24→0.24</td>
+<td style="text-align: right;">0.92→0.94</td>
+<td style="text-align: right;">23.05→23.79</td>
+<td style="text-align: right;">273.20→258.79</td>
+<td style="text-align: right;">0.15→0.15</td>
+<td style="text-align: right;">51.28→60.74</td>
+<td style="text-align: right;">166.46→179.46</td>
+<td style="text-align: right;">0.93→0.89</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>x2</td>
+<td style="text-align: right;">0.22→0.22</td>
+<td style="text-align: right;">0.86→0.88</td>
+<td style="text-align: right;">18.98→19.41</td>
+<td style="text-align: right;">285.13→270.32</td>
+<td style="text-align: right;">0.15→0.15</td>
+<td style="text-align: right;">42.34→49.67</td>
+<td style="text-align: right;">108.73→116.73</td>
+<td style="text-align: right;">0.84→0.80</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>全部</td>
+<td style="text-align: right;">0.23→0.23</td>
+<td style="text-align: right;">0.91→0.92</td>
+<td style="text-align: right;">22.16→22.61</td>
+<td style="text-align: right;">291.61→285.06</td>
+<td style="text-align: right;">0.15→0.15</td>
+<td style="text-align: right;">49.61→54.53</td>
+<td style="text-align: right;">144.11→150.63</td>
+<td style="text-align: right;">0.89→0.85</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>g1_amber</td>
+<td style="text-align: right;">0.24→0.24</td>
+<td style="text-align: right;">0.96→0.97</td>
+<td style="text-align: right;">24.45→25.16</td>
+<td style="text-align: right;">316.49→294.54</td>
+<td style="text-align: right;">0.15→0.15</td>
+<td style="text-align: right;">55.20→58.39</td>
+<td style="text-align: right;">157.14→153.48</td>
+<td style="text-align: right;">0.89→0.86</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>t2</td>
+<td style="text-align: right;">0.24→0.23</td>
+<td style="text-align: right;">0.92→0.93</td>
+<td style="text-align: right;">23.05→23.53</td>
+<td style="text-align: right;">273.20→287.09</td>
+<td style="text-align: right;">0.15→0.15</td>
+<td style="text-align: right;">51.28→59.79</td>
+<td style="text-align: right;">166.46→181.58</td>
+<td style="text-align: right;">0.93→0.86</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>x2</td>
+<td style="text-align: right;">0.22→0.22</td>
+<td style="text-align: right;">0.86→0.87</td>
+<td style="text-align: right;">18.98→19.15</td>
+<td style="text-align: right;">285.13→273.55</td>
+<td style="text-align: right;">0.15→0.15</td>
+<td style="text-align: right;">42.34→45.40</td>
+<td style="text-align: right;">108.73→116.85</td>
+<td style="text-align: right;">0.84→0.83</td>
+</tr>
+</tbody>
+</table>
+<p>高抬腿切片要求源左右踝高度差至少 30 cm 的帧累计达到 10 帧。只在满足条件的轨迹上检查该两项。此条件无法区分踢腿和其他抬腿动作。</p>
+<h3>MotionPRO 非跳</h3>
+<table>
+<thead>
+<tr>
+<th>候选</th>
+<th>构型</th>
+<th style="text-align: right;">12 点</th>
+<th style="text-align: right;">上肢</th>
+<th style="text-align: right;">踝</th>
+<th style="text-align: right;">腕</th>
+<th style="text-align: right;">根 XY</th>
+<th style="text-align: right;">踝命令误差</th>
+<th style="text-align: right;">滑步 mm/帧</th>
+<th style="text-align: right;">触地 F1</th>
+<th style="text-align: right;">离地</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均衡</td>
+<td>全部</td>
+<td style="text-align: right;">90.01→91.58</td>
+<td style="text-align: right;">117.94→118.80</td>
+<td style="text-align: right;">93.15→96.29</td>
+<td style="text-align: right;">153.65→154.66</td>
+<td style="text-align: right;">254.53→258.81</td>
+<td style="text-align: right;">15.80→16.14</td>
+<td style="text-align: right;">1.04→1.05</td>
+<td style="text-align: right;">0.9321→0.9312</td>
+<td style="text-align: right;">10→5</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>g1_amber</td>
+<td style="text-align: right;">80.26→81.67</td>
+<td style="text-align: right;">101.34→102.29</td>
+<td style="text-align: right;">88.85→90.93</td>
+<td style="text-align: right;">128.76→129.89</td>
+<td style="text-align: right;">265.19→281.86</td>
+<td style="text-align: right;">15.78→16.11</td>
+<td style="text-align: right;">0.94→0.96</td>
+<td style="text-align: right;">0.9318→0.9307</td>
+<td style="text-align: right;">5→1</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>t2</td>
+<td style="text-align: right;">91.03→92.83</td>
+<td style="text-align: right;">125.24→125.59</td>
+<td style="text-align: right;">87.33→91.79</td>
+<td style="text-align: right;">168.77→169.22</td>
+<td style="text-align: right;">270.49→265.33</td>
+<td style="text-align: right;">15.81→16.15</td>
+<td style="text-align: right;">1.10→1.10</td>
+<td style="text-align: right;">0.9310→0.9287</td>
+<td style="text-align: right;">4→3</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>x2</td>
+<td style="text-align: right;">98.67→100.17</td>
+<td style="text-align: right;">127.11→128.38</td>
+<td style="text-align: right;">103.22→106.10</td>
+<td style="text-align: right;">163.22→164.67</td>
+<td style="text-align: right;">228.00→229.42</td>
+<td style="text-align: right;">15.81→16.15</td>
+<td style="text-align: right;">1.06→1.10</td>
+<td style="text-align: right;">0.9334→0.9341</td>
+<td style="text-align: right;">1→1</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>全部</td>
+<td style="text-align: right;">90.01→90.66</td>
+<td style="text-align: right;">117.94→117.44</td>
+<td style="text-align: right;">93.15→95.69</td>
+<td style="text-align: right;">153.65→153.44</td>
+<td style="text-align: right;">254.53→272.73</td>
+<td style="text-align: right;">15.80→15.84</td>
+<td style="text-align: right;">1.04→1.10</td>
+<td style="text-align: right;">0.9321→0.9299</td>
+<td style="text-align: right;">10→4</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>g1_amber</td>
+<td style="text-align: right;">80.26→80.21</td>
+<td style="text-align: right;">101.34→100.29</td>
+<td style="text-align: right;">88.85→89.35</td>
+<td style="text-align: right;">128.76→126.86</td>
+<td style="text-align: right;">265.19→284.96</td>
+<td style="text-align: right;">15.78→15.81</td>
+<td style="text-align: right;">0.94→1.01</td>
+<td style="text-align: right;">0.9318→0.9299</td>
+<td style="text-align: right;">5→3</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>t2</td>
+<td style="text-align: right;">91.03→92.20</td>
+<td style="text-align: right;">125.24→124.78</td>
+<td style="text-align: right;">87.33→91.26</td>
+<td style="text-align: right;">168.77→169.26</td>
+<td style="text-align: right;">270.49→285.59</td>
+<td style="text-align: right;">15.81→15.85</td>
+<td style="text-align: right;">1.10→1.15</td>
+<td style="text-align: right;">0.9310→0.9272</td>
+<td style="text-align: right;">4→1</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>x2</td>
+<td style="text-align: right;">98.67→99.47</td>
+<td style="text-align: right;">127.11→127.10</td>
+<td style="text-align: right;">103.22→106.39</td>
+<td style="text-align: right;">163.22→163.98</td>
+<td style="text-align: right;">228.00→247.75</td>
+<td style="text-align: right;">15.81→15.85</td>
+<td style="text-align: right;">1.06→1.13</td>
+<td style="text-align: right;">0.9334→0.9328</td>
+<td style="text-align: right;">1→0</td>
+</tr>
+</tbody>
+</table>
+<h3>MotionPRO 开合跳</h3>
+<table>
+<thead>
+<tr>
+<th>候选</th>
+<th>构型</th>
+<th style="text-align: right;">12 点</th>
+<th style="text-align: right;">上肢</th>
+<th style="text-align: right;">踝</th>
+<th style="text-align: right;">腕</th>
+<th style="text-align: right;">根 XY</th>
+<th style="text-align: right;">踝命令误差</th>
+<th style="text-align: right;">滑步 mm/帧</th>
+<th style="text-align: right;">触地 F1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均衡</td>
+<td>全部</td>
+<td style="text-align: right;">80.42→81.41</td>
+<td style="text-align: right;">97.49→99.28</td>
+<td style="text-align: right;">96.72→97.26</td>
+<td style="text-align: right;">152.83→162.00</td>
+<td style="text-align: right;">213.46→335.59</td>
+<td style="text-align: right;">18.58→15.61</td>
+<td style="text-align: right;">1.20→1.96</td>
+<td style="text-align: right;">0.7301→0.7480</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>g1_amber</td>
+<td style="text-align: right;">74.15→75.70</td>
+<td style="text-align: right;">88.46→89.87</td>
+<td style="text-align: right;">90.85→93.58</td>
+<td style="text-align: right;">141.41→146.18</td>
+<td style="text-align: right;">239.24→333.69</td>
+<td style="text-align: right;">18.58→15.61</td>
+<td style="text-align: right;">1.16→1.91</td>
+<td style="text-align: right;">0.7259→0.7460</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>t2</td>
+<td style="text-align: right;">78.06→79.12</td>
+<td style="text-align: right;">99.16→101.41</td>
+<td style="text-align: right;">88.40→88.53</td>
+<td style="text-align: right;">154.43→167.22</td>
+<td style="text-align: right;">207.82→362.81</td>
+<td style="text-align: right;">18.58→15.61</td>
+<td style="text-align: right;">1.13→1.95</td>
+<td style="text-align: right;">0.7299→0.7526</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>x2</td>
+<td style="text-align: right;">89.05→89.41</td>
+<td style="text-align: right;">104.85→106.54</td>
+<td style="text-align: right;">110.90→109.66</td>
+<td style="text-align: right;">162.65→172.60</td>
+<td style="text-align: right;">193.33→310.26</td>
+<td style="text-align: right;">18.58→15.61</td>
+<td style="text-align: right;">1.30→2.00</td>
+<td style="text-align: right;">0.7346→0.7456</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>全部</td>
+<td style="text-align: right;">80.42→80.60</td>
+<td style="text-align: right;">97.49→96.83</td>
+<td style="text-align: right;">96.72→98.66</td>
+<td style="text-align: right;">152.83→154.30</td>
+<td style="text-align: right;">213.46→352.06</td>
+<td style="text-align: right;">18.58→15.94</td>
+<td style="text-align: right;">1.20→1.98</td>
+<td style="text-align: right;">0.7301→0.7434</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>g1_amber</td>
+<td style="text-align: right;">74.15→74.84</td>
+<td style="text-align: right;">88.46→86.61</td>
+<td style="text-align: right;">90.85→96.28</td>
+<td style="text-align: right;">141.41→137.61</td>
+<td style="text-align: right;">239.24→330.58</td>
+<td style="text-align: right;">18.58→15.94</td>
+<td style="text-align: right;">1.16→1.89</td>
+<td style="text-align: right;">0.7259→0.7377</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>t2</td>
+<td style="text-align: right;">78.06→78.44</td>
+<td style="text-align: right;">99.16→99.61</td>
+<td style="text-align: right;">88.40→88.80</td>
+<td style="text-align: right;">154.43→159.59</td>
+<td style="text-align: right;">207.82→389.88</td>
+<td style="text-align: right;">18.58→15.94</td>
+<td style="text-align: right;">1.13→2.01</td>
+<td style="text-align: right;">0.7299→0.7477</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>x2</td>
+<td style="text-align: right;">89.05→88.53</td>
+<td style="text-align: right;">104.85→104.27</td>
+<td style="text-align: right;">110.90→110.91</td>
+<td style="text-align: right;">162.65→165.69</td>
+<td style="text-align: right;">193.33→335.72</td>
+<td style="text-align: right;">18.58→15.94</td>
+<td style="text-align: right;">1.30→2.03</td>
+<td style="text-align: right;">0.7346→0.7447</td>
+</tr>
+</tbody>
+</table>
+<h3>开合跳事件与幅度</h3>
+<table>
+<thead>
+<tr>
+<th>候选</th>
+<th>构型</th>
+<th style="text-align: right;">脚高事件</th>
+<th style="text-align: right;">实际离地</th>
+<th style="text-align: right;">匹配</th>
+<th style="text-align: right;">未匹配离地</th>
+<th style="text-align: right;">卸载事件</th>
+<th style="text-align: right;">卸载匹配</th>
+<th style="text-align: right;">源幅度</th>
+<th style="text-align: right;">命令幅度</th>
+<th style="text-align: right;">执行幅度</th>
+<th style="text-align: right;">幅度绝对误差</th>
+<th style="text-align: right;">执行相关性</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>均衡</td>
+<td>全部</td>
+<td style="text-align: right;">1476→1476</td>
+<td style="text-align: right;">0→32</td>
+<td style="text-align: right;">0→30</td>
+<td style="text-align: right;">0→2</td>
+<td style="text-align: right;">1368→1368</td>
+<td style="text-align: right;">0→28</td>
+<td style="text-align: right;">17.85→17.85</td>
+<td style="text-align: right;">9.24→12.74</td>
+<td style="text-align: right;">3.20→6.78</td>
+<td style="text-align: right;">14.65→11.07</td>
+<td style="text-align: right;">-0.05→0.66</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>g1_amber</td>
+<td style="text-align: right;">492→492</td>
+<td style="text-align: right;">0→2</td>
+<td style="text-align: right;">0→2</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">456→456</td>
+<td style="text-align: right;">0→2</td>
+<td style="text-align: right;">17.85→17.85</td>
+<td style="text-align: right;">9.24→12.74</td>
+<td style="text-align: right;">3.14→6.87</td>
+<td style="text-align: right;">14.71→10.98</td>
+<td style="text-align: right;">-0.06→0.66</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>t2</td>
+<td style="text-align: right;">492→492</td>
+<td style="text-align: right;">0→30</td>
+<td style="text-align: right;">0→28</td>
+<td style="text-align: right;">0→2</td>
+<td style="text-align: right;">456→456</td>
+<td style="text-align: right;">0→26</td>
+<td style="text-align: right;">17.85→17.85</td>
+<td style="text-align: right;">9.24→12.74</td>
+<td style="text-align: right;">3.33→8.05</td>
+<td style="text-align: right;">14.52→9.80</td>
+<td style="text-align: right;">-0.00→0.67</td>
+</tr>
+<tr>
+<td>均衡</td>
+<td>x2</td>
+<td style="text-align: right;">492→492</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">456→456</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">17.85→17.85</td>
+<td style="text-align: right;">9.24→12.74</td>
+<td style="text-align: right;">3.12→5.42</td>
+<td style="text-align: right;">14.73→12.43</td>
+<td style="text-align: right;">-0.07→0.66</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>全部</td>
+<td style="text-align: right;">1476→1476</td>
+<td style="text-align: right;">0→16</td>
+<td style="text-align: right;">0→16</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">1368→1368</td>
+<td style="text-align: right;">0→14</td>
+<td style="text-align: right;">17.85→17.85</td>
+<td style="text-align: right;">9.24→11.95</td>
+<td style="text-align: right;">3.20→5.96</td>
+<td style="text-align: right;">14.65→11.89</td>
+<td style="text-align: right;">-0.05→0.51</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>g1_amber</td>
+<td style="text-align: right;">492→492</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">456→456</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">17.85→17.85</td>
+<td style="text-align: right;">9.24→11.95</td>
+<td style="text-align: right;">3.14→5.82</td>
+<td style="text-align: right;">14.71→12.03</td>
+<td style="text-align: right;">-0.06→0.52</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>t2</td>
+<td style="text-align: right;">492→492</td>
+<td style="text-align: right;">0→16</td>
+<td style="text-align: right;">0→16</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">456→456</td>
+<td style="text-align: right;">0→14</td>
+<td style="text-align: right;">17.85→17.85</td>
+<td style="text-align: right;">9.24→11.95</td>
+<td style="text-align: right;">3.33→7.26</td>
+<td style="text-align: right;">14.52→10.59</td>
+<td style="text-align: right;">-0.00→0.51</td>
+</tr>
+<tr>
+<td>动态</td>
+<td>x2</td>
+<td style="text-align: right;">492→492</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">456→456</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">17.85→17.85</td>
+<td style="text-align: right;">9.24→11.95</td>
+<td style="text-align: right;">3.12→4.80</td>
+<td style="text-align: right;">14.73→13.05</td>
+<td style="text-align: right;">-0.07→0.51</td>
+</tr>
+</tbody>
+</table>
+<p>MotionPRO 跳跃只来自 2 个开合跳片段，每段含 4 个机位、3 种身体及 3 个种子。重复执行不增加独立源动作数。事件按执行求和，含失败轨迹已观测前缀。幅度与相关性只取双方都覆盖跳跃观察窗的执行。在第 0.5 至 10 秒内，仿真身体连续至少 50 ms 无地面接触记一次离地。人体两脚均高于各自第 5 百分位高度 4 cm 以上且持续至少 3 帧（50 Hz）为脚高事件。足压不超过第 90 百分位的 5% 且持续至少 2 帧（30 Hz）作为卸载复核。按事件中心时间差在 120 ms 内分别一一匹配。根高振幅取第 95 与第 5 百分位之差。未匹配离地与非跳离地提示误跳风险，不能直接认定误跳。</p></body></html>

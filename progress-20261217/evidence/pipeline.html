@@ -1,0 +1,136 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>12 月 17 日 · 当前执行路径与两种候选 · Video2Action</title><style>@font-face{font-family:SC;src:url(../evidence/sc-Regular.woff)}*{box-sizing:border-box}html{background:#0d1117;color:#e2e9f2;font:16px/1.85 system-ui,SC,sans-serif}body{margin:auto;padding:32px 5vw 90px;max-width:1300px}h1,h2{line-height:1.45}h1{font-size:clamp(22px,4vw,34px)}h2{border-top:1px solid #273641;padding-top:24px;margin-top:36px}a{color:#62dfbc;text-decoration:none}table{display:block;width:fit-content;max-width:100%;overflow:auto;border-collapse:collapse;background:#121c26;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:8px 12px;border-bottom:1px solid #32404c;white-space:nowrap}th{background:#1c2c3d}pre{padding:20px;background:#13202d;overflow:auto}code{color:#a8caff}p,li{overflow-wrap:anywhere}li{margin-bottom:.6em}</style><body><a href="../index.html">← Video2Action　/　返回研究进度</a><h1>12 月 17 日 · 当前执行路径与两种候选</h1>
+<p><a href="../README.html">本次完整比较</a> · <a href="../parameters.json">逐种子参数核查</a> · <a href="learning.html">夜间新增损失</a> · <a href="rl.html">执行端残差</a> · <a href="../latency/README.html">本轮时钟</a></p>
+<p>Events 24k 是比较基线。下半篇为 12 月 16 日的结构记录，其中的 16 路是较早轮次。12 月 17 日签收的 30 组共 90 路，另有 4 组补测。两款候选保留同一 RGB 前端、目标解码器接口和冻结 Morph。下面的旁路以相加方式作用于末状态，在投影到 z 之前生效。</p>
+<ul>
+<li>新均衡 fresh_emb3_combined。最后三帧各 128 维输入嵌入展平为 384 维，经 LayerNorm、384→256、SiLU、256→128，与末状态相加。相对基线多 132,224 个在线参数。全链 688,227,509。训练附加真实足压加权、载荷辅助、教师和视角一致性。</li>
+<li>新动态 cross_attention_true。以末状态为查询，四头注意力读取带位置参数的 8 个 128 维观测，拼末帧及相邻差分，以同型 384 维网络产生残差。相对基线多 199,552 个在线参数。全链 688,294,837。该组用真实足压加权。两个方案均保留 8 帧历史，无新增输入要求。</li>
+<li>足压头仅训练时使用。独立的 RL 试验作用在旧预测器的关节目标上，新模型成绩没有叠加该修正。本轮实际延时见上方时钟复核。</li>
+</ul>
+<hr />
+<h1>Events 24k 的部署路径、训练目标和可解释性</h1>
+<p>2026-12-16，北京时间。以 Events seed 2，24,000 步 为复核对象。该版本有完整三体闭环、16 路实时流和外部回放。它是综合基线，不能由此推断每个子任务都最强。ED-Swing、ED-Joint 和 Mix 独立记账。</p>
+<pre><code class="language-text">真人 / G1 / T2 单路 RGB  →  目标框跟踪  →  HMR2 视觉 token + 几何 + 时间/检测特征
+                                           ↓ 10 Hz，8 × 1191
+                                 双分支相加 → GRU → z_t (128)
+                                           ↓ 拼接首帧 z_0 (128)
+                     GoalHead → 24 × (五点 × [位置3 + 旋转6] + 根朝向6)
+                                           ↓ 连续坐标解码，按帧龄截取 10 帧
+           五点 + 躯干相对朝向 + 遮罩 → Morph 人体编码 → 32 维目标
+                                           ↓ + 930 维本体历史 + 125 维构型
+                       FiLM 条件策略 → 29 维标准动作 → 分体关节映射和 PD
+                                           ↓
+                      G1 Amber / T2 / X2 各自状态反馈，50 Hz 目标，200 Hz 仿真
+</code></pre>
+<h2>一、前端和时序模型</h2>
+<ol>
+<li>一次只给一条 RGB 流。当前正式回放输入含 30 和 50 Hz 视频，内部按 PTS 每 100 ms 取一次可以使用的新帧。宽度超过 640 时按 640 宽等比例缩放。YOLO 单类检测阈值 0.5，首框取最大面积，以后按前框 IoU 选目标。新框权重 0.65，前框 0.35，失检沿用过去框，未初始化时用整图。框放大 1.2 倍。对应 <a href="latency/yolo.txt">YOLO 融合后逐层图</a>。0–9 为卷积、C2f 与 SPPF，主干通道 16、32、64、128、256。10–21 上采样、拼接和多尺度融合，22 是三尺度 Detect 含 DFL。检测器独立训练，Events 阶段冻结。</li>
+<li>抗混叠裁剪到 256²，HMR2 左右各裁 32 列，实际 256×192。ViT 以 16×16 步长 16、padding 2 的卷积得到 16×12 个 1280 维 patch。32 个预归一化注意力块，16 头，QKV 合并宽 3840，输出 1280，GELU MLP 1280→5120→1280。训练配置的随机深度上限 0.55，推理用 eval。SMPL Transformer decoder 由单个零查询映射到 1024 维，6 层，每层有预归一化、自注意力、交叉注意力和 GELU 前馈，8 头×64，context 1280，MLP 隐藏 1024。取 1024 维 token。无在线整段 GVHMR 优化。<a href="latency/hmr.txt">HMR 网络</a></li>
+<li>视觉分支 1030 维包含 token、框中心/大小归一化三量和它们的时间差分速度。几何分支 161 维含从同一个 token 经原 HMR 单次线性读出并加初值的 144 维姿态、10 维形状、3 维弱相机，再拼 Δt、保留零位、检测置信度和是否有测量。弱相机不提供绝对世界尺度，几何分支也没有独立传感器。首帧之前的空位用最早可用观测补齐，8 个采样点通常覆盖 0.7 秒，跳帧时由真实 PTS 决定。</li>
+<li>随检查点存储的 mean/std 各 1191 维，按通道标准化一次。两支均为 Linear→LayerNorm→GELU，分别 1030→128 和 161→128，逐元素相加。单层单向 GRU 输入/隐藏 128，逐窗口重算，取末状态经 128→128 线性层得到 z。没有把机器人型号和本体状态拼进这个 z。首帧的 z₀ 只缓存一次，换流清空。表示跨域共享，尚未证明对构型完全不敏感。</li>
+<li>以 [zₜ,z₀] 为输入，256→512→512→1224，第一层后 LayerNorm 和 SiLU，第二层后 SiLU，输出线性。z₀ 提供流起始参照，也可能引入首帧依赖。输出的内存布局是前 1080 维按 24×5×9，最后 144 维按 24×6。五点为骨盆、左右踝、左右腕。6D 旋转正交化，独立根旋转解出骨盆方向并覆盖骨盆局部旋转。按前一条预测在相同时间的 XY 接续。每个预测时刻的 168 维记录按控制接口的 24 个 SMPL 槽×7 排列，只有五点参与动作控制。没有预测完整 24 关节运动。<a href="latency/adapter.txt">实际加载的 Student 与 GoalHead</a></li>
+<li>时间戳 t 对应 +20、+40、…、+480 ms。phase 为图像到期至本 tick 的时间除以 20 ms 向下取整。仅取 phase 到 phase+9，实际首目标时刻为 (phase+1)×20 ms。phase 只允许 0–14，超时用站姿，启动 0.5 秒混合。这里预览的是预测的未来目标，输入只含已经到达的像素。兼容代码有 64 维占位输出，实际传给控制器的是五点。在线没有部署训练辅助投影头，也没有经过 SONIC token 反演。</li>
+</ol>
+<h2>二、执行网络与构型</h2>
+<p><a href="latency/policy_graph.txt">剪枝后的 ONNX 计算图</a> · <a href="latency/policy_weights.csv">全部原始张量与保留状态</a> · 三体独立常量及权重清单</p>
+<ul>
+<li>部署选择 action_human，CPU ONNX Runtime 单线程。输入 10×24×9 人体点位特征、24 个点掩码、10 个帧掩码、10×6 相对朝向。另有朝向使能位用于门控。标准化并掩码后拼成 2254 维。人体编码器 2254→2048→1024→512→256→32，前四层 ELU，输出 tanh。</li>
+<li>每步本体 93 维，标准化关节相对角 29、关节速度 29、IMU 角速度 3、机身系重力方向 3、上一动作 29。10 步共 930 维。32+930+125=1087。执行 MLP 为 1087→2048→1024→512→256→29，四个隐藏层各用 125 维构型向量线性生成两倍通道的缩放和偏移，再经 ELU。构型既直接参与输入，又调制隐藏层。输出按各体初始关节、缩放和映射得到 G1 Amber 的 29 个、T2 和 X2 各 31 个原生关节目标。PD 和执行器配置不同。三个机器人复用同一套网络权重，每个实例保存自己的状态、归一化统计和构型配置。</li>
+<li>额外九体 Demo 是另一条 G3_root_pair 48k + SONIC 路径。X2 在本次三源视觉输入域之外，但 Morph 有 X2 配置。不能从这些结果推断未见控制器、任意人形身体零样本泛化。主线没有针对每条视频再做 GMR、IK 或动作专训。LAFAN1 的 G1 动作是已有转换数据，评测包含这种上游来源。</li>
+</ul>
+<h2>三、参数量和训练</h2>
+<table>
+<thead>
+<tr>
+<th>模块</th>
+<th style="text-align: right;">线上唯一参数量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>YOLO 融合后，含 DFL 固定参数</td>
+<td style="text-align: right;">3,005,843</td>
+</tr>
+<tr>
+<td>HMR2 ViT</td>
+<td style="text-align: right;">630,912,000</td>
+</tr>
+<tr>
+<td>HMR2 查询 Transformer</td>
+<td style="text-align: right;">39,386,112</td>
+</tr>
+<tr>
+<td>HMR2 线性几何读出</td>
+<td style="text-align: right;">160,925</td>
+</tr>
+<tr>
+<td>两路嵌入</td>
+<td style="text-align: right;">132,224 + 20,992</td>
+</tr>
+<tr>
+<td>GRU 与 z 投影</td>
+<td style="text-align: right;">99,072 + 16,512</td>
+</tr>
+<tr>
+<td>GoalHead</td>
+<td style="text-align: right;">1,023,176</td>
+</tr>
+<tr>
+<td>Morph 人体编码</td>
+<td style="text-align: right;">7,380,768</td>
+</tr>
+<tr>
+<td>Morph 执行 MLP 与 FiLM</td>
+<td style="text-align: right;">4,989,981 + 967,680</td>
+</tr>
+<tr>
+<td>合计</td>
+<td style="text-align: right;">688,095,285</td>
+</tr>
+</tbody>
+</table>
+<p>Events 部分共 1,291,976 个在线权重。FP32 约 4.93 MiB。全链路唯一权重折合 2.56 GiB，未包括激活、缓存、运行时和每台机的身体常量。完整 ONNX 有 17,475,165 个神经网络权重，删除不调用的动作编码器后 13,338,429 个，文件从 69,994,291 变成 53,416,264 字节。实际 Events 检查点 5,833,013 字节，还含兼容参数、辅助头和元数据。HMR 读出来自同一模型，在常规帧由 CPU 侧计算，权重只计一次。Student 的 shared实验归档 旧分支共 132,703 个参数，保留在加载对象中，未走到控制输出。图中直接调用标志见 <a href="latency/weights.csv">Torch 逐张量表</a>，其中 6 个 HMR 读出张量在常规帧走功能式线性层。文件字节数和 SHA-256</p>
+<p>训练配置与签名 · 抽样详情 · 该阶段指标</p>
+<ul>
+<li>主数据索引含 2,110,071 个训练锚点、1,431 个 family、9,430 条序列。相邻帧、重复机位及同一录制切窗不能当作独立动作。视觉和 Morph 冻结。用 reset 从头初始化参与工作的两支、GRU、投影与目标头，连续归一化统计按 TRAIN 真人拟合。AdamW，学习率 2×10⁻⁴，恒定，weight decay 10⁻⁵，梯度范数裁剪 1。单帧批 1024，连续批 24 条，长度 10/30/50 轮换。0.1 是检测置信信息随机置未知概率。混合抽样、每 4 批一次严格配对、采样上限 2、fresh_mass 0.5。计划 96k，此处取 24k。</li>
+<li>五点位置 MSE 以 0.15 m 归一，旋转和根朝向矩阵 MSE，加 0.05×位置速度、0.02×根朝向矩阵变化损失。另加根 XY 路径及终点、0.05×其速度、0.5×根朝向，以及连续块 0.5×拼接 XY 项。各自的归一化和掩码见 基础目标。</li>
+<li>严格配对时另用 128→96→109 辅助 MLP，SiLU，22,957 个训练专用参数。17 维意图和 23×4 支撑状态，损失权重为支撑 0.05、意图 0.2、配对 0.2。对齐的是物理描述量。Events 的 full 项按 support/change/mass/clock/pose/peak/phase/direction/turn 依次为 0.080、0.065、0.025、0.045、0.045、0.065、0.080、0.055、0.035，外部倍数 1。来自运动学代理，当前 Events 没有直接读入足压标签。无额外 future、coord 或 retention 项，无本轮 RL 联合训练。事件损失</li>
+</ul>
+<h2>四、与作者方法对照</h2>
+<table>
+<thead>
+<tr>
+<th>维度</th>
+<th>BeyondRetarget</th>
+<th>BeyondRetarget Plus</th>
+<th>本轮 Events</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>核心映射</td>
+<td>冻结视觉特征和 TCAM 后共享运动表征，分体预测根与关节</td>
+<td>冻结 TRAM/VIMO，复用根运动并按身体输出关节</td>
+<td>三域单路 RGB，显式因果 z，预测同一套五点及朝向</td>
+</tr>
+<tr>
+<td>跨体位置</td>
+<td>论文给新身体配置骨架、语义点与尺度，适配 DoF 和根朝向分支</td>
+<td>公开包有八套机器人头及共享静态头</td>
+<td>五点下游由构型条件 Morph 和实时本体执行</td>
+</tr>
+<tr>
+<td>接触</td>
+<td>压力监督接触预测、支撑判别、接触感知约束 IK 修正</td>
+<td>包含 C-RC1 重投影和可选移动相机前端</td>
+<td>几何事件损失，控制期用冻结策略</td>
+</tr>
+<tr>
+<td>研究取向</td>
+<td>单目机器人运动生成和实时遥操作</td>
+<td>全局轨迹、运动相机、离线数据生成</td>
+<td>固定第三视角优先，单路流式模仿，比较三源和多执行体</td>
+</tr>
+</tbody>
+</table>
+<p>作者已提出共享表征、直接生成机器人动作和跨体适配。我们的可验证研究问题是三种视觉源能否复用一个不含身体 ID 的因果目标，再在控制端结合实时机身状态和构型完成模仿。这样可在相同时钟逐项替换五点、在不重跑视觉的情况下换控制器，也能解释动作在某个接口前后损失多少。代价是五点约束不足以唯一决定膝、肘、躯干和支撑冲量。z 的各维没有预先定义的物理含义。上述设计提供可诊断性，尚未证明综合质量超过作者。作者的机器人运动 decoder 与下游 tracker 也应分开。直接接其 decoder 需要匹配特征分布、姿态空间和身体头，不能直接替换 128 维到五点的 GoalHead。</p>
+<p>依据见 <a href="https://arxiv.org/html/2609.29850v1">论文第 3–4 节</a>、<a href="https://github.com/bear-ty/BeyondRetarget/blob/a6469c95c527115f85798e53ab0c9412ea4d4b18/lib/model/rgb2multi_robot_direct.py">Base 的多机器人头</a> 和 <a href="https://github.com/bear-ty/BeyondRetarget_plus/tree/210bcf6b9cbefbbb5852b9be08a4667155654dc6">Plus 作者仓库</a>。Base 代码还提供共享根头的实现选项，表中以论文描述的适配实验为准。Plus 的 <a href="https://github.com/bear-ty/BeyondRetarget_plus/blob/210bcf6b9cbefbbb5852b9be08a4667155654dc6/lib/models/tram_motion_robot.py">运动特征实现</a> 有 16 帧、384 隐藏维、6 层 4 头运动 Transformer 的实现。用户无需把它的离线设置当成我们的实时架构。</p></body></html>

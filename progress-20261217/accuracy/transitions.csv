@@ -1,0 +1,3 @@
+﻿label,subset,seed,family,body,source,id,reference,candidate,old_fraction,new_fraction,new_failure,recovered,shorter,paired
+balanced,nonjump,17,mpdev09_turning,g1_amber,v2,mpdev09_turning_v2,fall,horizon,0.9133333333333333,1.0,False,True,False,False
+dynamic,nonjump,17,mpdev09_turning,g1_amber,v2,mpdev09_turning_v2,fall,horizon,0.9133333333333333,1.0,False,True,False,False

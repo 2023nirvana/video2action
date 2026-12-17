@@ -1,0 +1,37 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>12 月 17 日追加对照 · 实际启用残差的流式回放 · Video2Action</title><style>@font-face{font-family:SC;src:url(../evidence/sc-Regular.woff)}*{box-sizing:border-box}html{background:#0d1117;color:#e2e9f2;font:16px/1.85 system-ui,SC,sans-serif}body{margin:auto;padding:32px 5vw 90px;max-width:1300px}h1,h2{line-height:1.45}h1{font-size:clamp(22px,4vw,34px)}h2{border-top:1px solid #273641;padding-top:24px;margin-top:36px}a{color:#62dfbc;text-decoration:none}table{display:block;width:fit-content;max-width:100%;overflow:auto;border-collapse:collapse;background:#121c26;font-variant-numeric:tabular-nums;font-size:14px}th,td{padding:8px 12px;border-bottom:1px solid #32404c;white-space:nowrap}th{background:#1c2c3d}pre{padding:20px;background:#13202d;overflow:auto}code{color:#a8caff}p,li{overflow-wrap:anywhere}li{margin-bottom:.6em}</style><body><a href="../index.html">← Video2Action　/　返回研究进度</a><h1>12 月 17 日追加对照 · 实际启用残差的流式回放</h1>
+<p>正式 30 组使用上批动态种子 2 配对。指定残差三体均未通过训练内双重筛查，均回退为零。为测量实际生效时的系统表现，在原验收结束后单独固定上批均衡 24k 种子 2，同一权重与输入，物理 GPU 0 串行。05 先关再开，11 先开再关。开启时 G1、X2 使用该父模型各自通过筛查的策略种子 2，T2 按原规则回退。全部基于 RGB 与 ROS 2 三体仿真，已重放实际消费目标并核对执行轨迹和接触。本表保留 T2，反映共享时钟对三体的影响。</p>
+<table>
+<thead>
+<tr>
+<th>设置</th>
+<th style="text-align: right;">七项通过</th>
+<th style="text-align: right;">P95 ms</th>
+<th style="text-align: right;">P99 ms</th>
+<th style="text-align: right;">控制 Hz</th>
+<th style="text-align: right;">过期 %</th>
+<th style="text-align: right;">测量到设目标 ms</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同一父模型</td>
+<td style="text-align: right;">0/6</td>
+<td style="text-align: right;">115.86</td>
+<td style="text-align: right;">122.30</td>
+<td style="text-align: right;">48.13</td>
+<td style="text-align: right;">2.55</td>
+<td style="text-align: right;">4.82</td>
+</tr>
+<tr>
+<td>G1、X2 启用修正</td>
+<td style="text-align: right;">3/6</td>
+<td style="text-align: right;">117.75</td>
+<td style="text-align: right;">129.44</td>
+<td style="text-align: right;">49.39</td>
+<td style="text-align: right;">0.69</td>
+<td style="text-align: right;">4.75</td>
+</tr>
+</tbody>
+</table>
+<p>两个视频中的 X2 平均根高振幅 3.20→4.54 cm，达到 50 ms 的离地仍为零。两个设置分别只有两次三体流式回放，时钟、观测和策略执行相互影响。P99 均值增 7.15 ms 无法解释为残差计算本身的耗时。两组都未满足全部门槛。本次只用这两条 DEV 源，不计入昨晚 30 组，不据此换模型。</p>
+<p><a href="paired.csv">逐路计时</a> · <a href="jump.csv">各体接触复核</a> · <a href="result.json">结果与轨迹摘要</a> · <a href="../latency/README.html">原 30 次验收</a> · 独立计划与逐次原始记录</p></body></html>
