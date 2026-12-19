@@ -1,0 +1,746 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Video2Action · 结果与方法</title><style>
+@font-face{font-family:SC;src:url(../progress-20261217/evidence/sc-Regular.woff);font-weight:100 540;font-display:swap}
+@font-face{font-family:SC;src:url(../progress-20261217/evidence/sc-Bold.woff);font-weight:550 900;font-display:swap}
+:root{color-scheme:dark;--bg:#0c1219;--line:#283541;--card:#121c26;--light:#edf3fa;--dim:#a6b6c5;--gold:#ffca7a;--mint:#55e3c3;--sky:#8dbaff;--pink:#ff9d90}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",SC,sans-serif;color:var(--light)}main,nav>div{max-width:1512px;width:93%;margin:auto}nav{background:#0c1219fa;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:8}nav>div,.row,.tools,.top{display:flex;align-items:center;gap:14px}nav>div{height:60px}nav strong{font:750 18px/1 system-ui;letter-spacing:-.8px}nav strong i{color:var(--mint);font-style:normal}nav .menu{display:flex;gap:22px;margin-left:auto;overflow:auto;white-space:nowrap;scrollbar-width:none}nav a{color:var(--dim);font-size:14px}
+a,a:hover,summary{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}nav a{color:var(--dim)}a:focus-visible,button:focus-visible{outline:2px solid var(--gold)}.label,.tag,small{font:600 12px/1.6 ui-monospace,monospace;color:var(--mint);letter-spacing:1px}header{display:flex;justify-content:space-between;gap:24px;align-items:center;padding:29px 0 22px}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3.05vw,51px);line-height:1.25;letter-spacing:-1.6px;margin:7px 0 9px}h2{font-size:clamp(21px,2.2vw,35px);line-height:1.4;letter-spacing:-.6px;margin:3px 0 14px}h3{font-size:18px;margin-bottom:7px}p,.sub,.muted{color:var(--dim)}p+p{margin-top:8px}b{color:var(--light)}em{color:var(--gold);font-style:normal}
+.stats{display:flex;gap:18px;flex-shrink:0}.stats div{border-left:1px solid var(--line);padding:0 0 0 18px}.stats b{display:block;font:650 clamp(22px,2.1vw,34px)/1.35 system-ui;letter-spacing:-1px}.stats span{font-size:13px;color:var(--dim)}
+.viewer,.two,.three{display:grid;gap:15px;align-items:stretch;grid-template-columns:minmax(0,1fr) minmax(285px,25%)}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card,.deck{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0}.card{padding:20px}.deck video{display:block;width:100%;aspect-ratio:16/9;background:#070b10}.tools{padding:10px 13px;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}button,select,input{color:var(--light);background:#1a2734;font:inherit;cursor:pointer;padding:6px 11px;border:1px solid #324658;border-radius:7px;max-width:100%;font-size:14px}button:hover,select:hover,button.on{border-color:var(--mint);color:var(--mint)}.tools a{margin-left:auto;font-size:13px}.caption{padding:15px 18px 17px}.caption b{font-size:17px}.caption p{font-size:14px;margin-top:4px}.side{display:flex;flex-direction:column}.top{justify-content:space-between;padding:15px;border-bottom:1px solid var(--line)}#playlist{overflow:auto;flex:1;height:0;scrollbar-width:thin;scrollbar-color:#334559 transparent}button.clip{display:flex;gap:11px;width:100%;border:0;text-align:left;align-items:center;border-radius:0;border-bottom:1px solid var(--line);background:transparent;padding:13px}.clip.on,.clip:hover{background:#172f34}.clip.on{box-shadow:inset 3px 0 var(--mint)}.clip img{width:34%;border-radius:5px;aspect-ratio:16/9}.clip span{display:block;font-size:12px;color:var(--dim);margin-top:3px}.clip strong{font-weight:600}.note{font-size:13px;line-height:1.65;color:var(--dim);padding-top:11px}
+section{scroll-margin-top:68px;margin-top:40px;padding-top:26px;border-top:1px solid var(--line)}section .head,.filters{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.filters{justify-content:flex-start;margin:9px 0 14px}.table{overflow-x:auto;margin:14px 0;max-width:100%;border:1px solid var(--line);border-radius:10px}table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;background:#111a24;font-size:14px}th{color:var(--dim);font-weight:500;background:#182532}td,th{padding:10px 13px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#15212c}tr:hover td{background:#1a2b37}.good{color:var(--mint)}.warn{color:var(--gold)}.bars{padding:8px 0}.bar{display:grid;grid-template-columns:98px minmax(20px,1fr) 55px;align-items:center;gap:13px;padding:9px 0;font-size:14px}.bar>i{background:#233242;height:12px;border-radius:3px;overflow:hidden}.bar i b{display:block;background:var(--mint);height:100%}.bar>strong{text-align:right}.card .large{font-weight:620;font-size:27px;font-variant-numeric:tabular-nums;line-height:1.45;display:block;margin:0 0 6px;color:var(--mint)}.flow{display:flex;align-items:stretch;gap:7px;margin:12px 0;flex-wrap:wrap}.flow span{padding:13px;flex:1;background:var(--card);border:1px solid var(--line);border-radius:8px;min-width:145px}.flow small{display:block}.downloads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.downloads a{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card)}.downloads a span{display:block;color:var(--dim);font:12px/1.65 ui-monospace,monospace}.tabs{display:flex;gap:6px;flex-wrap:wrap}.warning{color:#ffcb80;background:#261f19;border:1px solid #53422e;padding:14px 17px;border-radius:9px;margin-top:16px}footer{margin:40px 0;padding:20px 0;border-top:1px solid var(--line);color:var(--dim)}
+@media(max-width:1050px){header{display:block}.stats{margin-top:15px}.stats div:first-child{border:none;padding-left:0}.three{grid-template-columns:1fr}.downloads{grid-template-columns:repeat(3,minmax(0,1fr))}.menu{margin-left:10px!important}}
+@media(max-width:850px){.viewer,.two{grid-template-columns:minmax(0,1fr)}.side .top{padding:8px 13px}#playlist{display:flex;flex:initial;height:auto}button.clip{display:block;min-width:166px;padding:9px}.clip img{width:100%}.clip strong{display:block;padding-top:5px;font-size:13px}.clip span{font-size:11px}.clip.on{box-shadow:inset 0 2px var(--mint)}.downloads{grid-template-columns:repeat(2,minmax(0,1fr))}nav>div{gap:5px;height:50px}.menu{gap:15px!important}nav strong{font-size:15px}header{padding-top:20px}.stats{gap:13px}.stats div{padding-left:13px}.stats b{font-size:22px}.card{padding:14px}section{margin-top:30px}.tools{gap:6px}.tools>*{font-size:12px}.caption{padding:12px 13px}.label{letter-spacing:.5px}#chap{max-width:63vw}h1{letter-spacing:-1px}}
+main{max-width:1150px;margin-bottom:100px}h2,h3,h1{margin-top:28px}p{margin:14px 0}h1{font-size:32px}td:first-child{max-width:37vw;white-space:normal}code{overflow-wrap:anywhere}</style></head><body><nav><div><a href="./">← 返回进度主页</a></div></nav><main><h1>Video2Action · 12 月 17–18 日训练与验收复核</h1>
+<p><strong>结论</strong>　787 项离线任务、六构型、强化学习和 30 组 ROS 2 回放均已签收。新动态在两段开合跳上命中 79 次，直接父模型为 30 次。新均衡在实时回放中 18 路全过。两个候选都存在动作精度退步，均未通过严格联合验收。保留 Events 24k 为正式比较基线，部署权重不变。</p>
+<p>12 月 20 日按原始回执复核。全部为 TRAIN、DEV 和闭环物理仿真。没有打开 TEST，没有实物机器人或实际相机端到端测量。本文中的“上一轮”指 12 月 16 日夜间训练。本轮 787 项在 12 月 18 日清晨结束。</p>
+<h2>1　任务与计算资源</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>项目</th>
+<th style="text-align: right;">核验结果</th>
+<th>完成时间（北京时间）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>预测器训练</td>
+<td style="text-align: right;">138 条，共 4,464,000 次更新</td>
+<td>12 月 18 日 05:04:27</td>
+</tr>
+<tr>
+<td>开场与主批</td>
+<td style="text-align: right;">108 + 679 = 787 项</td>
+<td>12 月 18 日 06:07:34 离线签收</td>
+</tr>
+<tr>
+<td>六构型</td>
+<td style="text-align: right;">7,938 条，含 1,944 次原生轨迹复现</td>
+<td>12 月 17 日 17:20:53</td>
+</tr>
+<tr>
+<td>执行残差 RL</td>
+<td style="text-align: right;">192 个任务，含 90 个优化、90 个 DEV 复核、12 个诊断任务</td>
+<td>12 月 18 日 00:24:51</td>
+</tr>
+<tr>
+<td>独立新增 DEV</td>
+<td style="text-align: right;">815 路 × 5 个模型 × 3 具身体 = 12,225 次</td>
+<td>12 月 18 日 05:28:06</td>
+</tr>
+<tr>
+<td>ROS 2 串行回放</td>
+<td style="text-align: right;">30 组，90 路，30 组足底接触复核</td>
+<td>12 月 18 日 06:29:41</td>
+</tr>
+<tr>
+<td>总签收</td>
+<td style="text-align: right;">技术完成，未晋级</td>
+<td>12 月 18 日 06:29:42</td>
+</tr>
+</tbody>
+</table></div>
+<p>首批 12 月 17 日 15:38:59 启动。开场 72 项由原流程成功签收，另 36 项快速回放因目录检查被拒，保留原始失败记录，修复后按相同权重全部补验，每个任务只计一次。主批的 1 个 CPU 评估因工作进程丢失触发重试，回执恢复通过。138 条训练及 24 片 RGB 特征提取全部首次通过。已逐项重算 787 份回执摘要，并核验六体、RL、独立 DEV 的回执索引与逐条签名、30 次实时回放所绑定的文件，以及四份新增训练数据文件。另有使用真值目标的 975 次辅助仿真，单列。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>物理卡</th>
+<th style="text-align: right;">训练数</th>
+<th style="text-align: right;">特征分片</th>
+<th style="text-align: right;">占用卡时</th>
+<th style="text-align: right;">双任务重叠 h</th>
+<th style="text-align: right;">平均利用率</th>
+<th style="text-align: right;">中位数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">7.39</td>
+<td style="text-align: right;">6.58</td>
+<td style="text-align: right;">69.5%</td>
+<td style="text-align: right;">77%</td>
+</tr>
+<tr>
+<td>1</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">13.08</td>
+<td style="text-align: right;">12.09</td>
+<td style="text-align: right;">77.2%</td>
+<td style="text-align: right;">80%</td>
+</tr>
+<tr>
+<td>2</td>
+<td style="text-align: right;">17</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">7.38</td>
+<td style="text-align: right;">6.78</td>
+<td style="text-align: right;">70.6%</td>
+<td style="text-align: right;">77%</td>
+</tr>
+<tr>
+<td>3</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">13.07</td>
+<td style="text-align: right;">11.99</td>
+<td style="text-align: right;">73.5%</td>
+<td style="text-align: right;">76.5%</td>
+</tr>
+<tr>
+<td>4</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">12.82</td>
+<td style="text-align: right;">12.10</td>
+<td style="text-align: right;">74.4%</td>
+<td style="text-align: right;">76%</td>
+</tr>
+<tr>
+<td>5</td>
+<td style="text-align: right;">26</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">12.89</td>
+<td style="text-align: right;">12.42</td>
+<td style="text-align: right;">77.4%</td>
+<td style="text-align: right;">78%</td>
+</tr>
+</tbody>
+</table></div>
+<p>同卡重叠区间取并集，训练和特征提取共 <strong>66.61 物理卡时</strong>，其中 61.95 卡时有两项重叠。0、2 号卡分别于 21:40、21:41 加入。调度器约每分钟记录一次快照，在作业区间内只取已识别本项目 GPU 进程的 3,811 个卡次样本，均值 <strong>74.40%</strong>，其中双训练均值 76.80%，单训练均值 34.84%。保活会影响整卡利用率。任务重叠充分，计算利用率仍明显低于 100%。单次采样不能代替连续的 GPU kernel 追踪。独占验收和 CPU 支线不计入上述卡时。</p>
+<p><a href="audit/jobs.csv">逐项回执</a> · <a href="audit/gpu.csv">分卡汇总</a> · <a href="audit/gpu_samples.csv">采样记录</a></p>
+<h2>2　真正用到了哪些新增数据</h2>
+<p>原训练池 2,110,071 个可用锚点。新增池将 8 秒窗拆成 75 个可预测时刻，每次用因果历史预测之后的 24 帧。首帧、人检覆盖、合成可见性和因果历史检查筛去 148 路输入。原始检测缺失有 8,201 个时刻，不能将它与筛掉的视角数相加。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th style="text-align: right;">登记窗 → 抽到的窗</th>
+<th style="text-align: right;">登记视角 → 抽到的视角</th>
+<th style="text-align: right;">实际锚点</th>
+<th style="text-align: right;">严格腾空事件</th>
+<th style="text-align: right;">触及严格腾空的独特锚点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>MotionPRO 实拍，已有录制的未用区间</td>
+<td style="text-align: right;">1,333 → 1,305</td>
+<td style="text-align: right;">2,666 → 2,566</td>
+<td style="text-align: right;">190,386</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">48</td>
+</tr>
+<tr>
+<td>MotionPRO 新动作渲染</td>
+<td style="text-align: right;">1,143 → 1,128</td>
+<td style="text-align: right;">1,242 → 1,221</td>
+<td style="text-align: right;">90,226</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>AIST++ 新动作渲染</td>
+<td style="text-align: right;">203 → 200</td>
+<td style="text-align: right;">406 → 379</td>
+<td style="text-align: right;">27,331</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">786</td>
+</tr>
+<tr>
+<td>总计</td>
+<td style="text-align: right;">2,679 → 2,633</td>
+<td style="text-align: right;">4,314 → 4,166</td>
+<td style="text-align: right;">307,943</td>
+<td style="text-align: right;">74</td>
+<td style="text-align: right;">834</td>
+</tr>
+</tbody>
+</table></div>
+<p>保留下来的独立时间窗共 5 小时 51 分 04 秒，来自 223 条源录制。对应 34 个严格腾空窗，其中 11 个包含连续腾空。还有 259 个高抬腿窗，其中 176 个快速抬腿。严格腾空要求双踝均高于 19 cm 达 5–30 个 50 Hz 帧，前后有低位支撑且骨盆升高至少 8 cm。该标签是几何代理，受姿态估计影响。整窗有一个标签不代表整窗每帧都有该事件。</p>
+<h3>采样重放与集中度</h3>
+<p>105 条训练开启新增监督，15 条主批对照及 18 条开场训练没有开启。每次更新在主批之外抽取 64 个新增锚点，其中一半来自全体，四分之一偏向双脚抬升或卸载，四分之一偏向单腿抬升或转身。用训练时同一随机数库、种子、步号与有效索引表在 CPU 重放。20,102 个已存时间点的起跳代理、抬腿或转向代理、合成输入三项采样比例逐项吻合。以下数字来自可复现的采样重建，原始日志未逐步存储所有样本编号。</p>
+<ul>
+<li>总计 <strong>225,792,000 次</strong>附加抽样，307,943 个有效时刻全部至少被选中一次。实拍与合成各 112,896,000 次。数值包含不同方案、种子和时间点的大量重复。</li>
+<li>仅将未来 24 帧中与严格腾空重叠的目标计入，得到 <strong>20,455,544 次</strong>，占 9.06%。这部分来自 834 个锚点和 74 次独立源事件。其中 18,481,474 次来自 AIST++，其余 1,974,070 次来自实拍。抬腿或转身、卸载、严格腾空等标记可能重叠。</li>
+<li><strong>入选的两条路线都只增加了实拍监督。</strong> 每条路线的三个种子合计 4,608,000 次额外抽样，只有 80,542 次的目标窗触及严格腾空，来自 <strong>48 个锚点、3 个时间窗、5 次事件</strong>。同一时刻在不同种子或方案中可重复出现。合成动作参与其他方案的训练，未进入这两条路线的附加池。</li>
+<li>训练集中双脚抬升或卸载代理有 1,741 个锚点。实拍代理 721 个，其中仅 48 个碰到严格腾空。抽样权重偏向代理事件，不能直接解释为同等比例的真实离地。</li>
+</ul>
+<p><a href="audit/exposure.csv">新增池使用记录</a> · <a href="audit/sample_replay.csv">120 条主批训练的重放结果</a></p>
+<h2>3　选模、训练差距与控制实验</h2>
+<p>五个起点分别是上一轮均衡、上一轮动态、Events 续训，以及 Emb3 和 Attention 从头训练。每个起点比较八组，含对照、仅实拍、仅合成、混合以及权重、教师约束和速度损失的变化。每组使用三个相同的种子。固定 DEV 先按新增失败筛选，再看精度与综合目标。80 个主批阶段中只有 2 个没有新增跌倒，<strong>没有一个阶段通过全部初选精度约束</strong>。二者均以诊断候选身份进入终审。开场另有 12 个快速筛查阶段。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>本轮候选</th>
+<th>实际父模型</th>
+<th>额外训练</th>
+<th style="text-align: right;">固定集 14 点相对 Events</th>
+<th style="text-align: right;">固定集腕峰值偏差变化</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新均衡 dynamic_real</td>
+<td>旧动态 48k，Attention</td>
+<td>仅实拍 +24k</td>
+<td style="text-align: right;">−2.27 mm</td>
+<td style="text-align: right;">+3.30 mm</td>
+</tr>
+<tr>
+<td>新动态 balanced_real</td>
+<td>旧均衡 48k，Emb3</td>
+<td>仅实拍 +24k</td>
+<td style="text-align: right;">+0.66 mm</td>
+<td style="text-align: right;">+3.43 mm</td>
+</tr>
+</tbody>
+</table></div>
+<p>“均衡”和“动态”表示本轮筛查目标。做父子对照时要交叉看标签。固定集与终审、独立新增 DEV 分开。固定集内最少失败不保证新动作上不退步。</p>
+<h3>预测器的留出误差</h3>
+<p>下表对每种输入域内的动作家族平均五点预测 RMSE，再对 5 个输入域和 3 个种子等权平均。输入域含真人、G1、T2 和两个机器人视角变体。该探针和后文模拟身体误差口径不同。单位 mm。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>候选</th>
+<th style="text-align: right;">训练起点 → 24k</th>
+<th style="text-align: right;">开发集起点 → 24k</th>
+<th style="text-align: right;">开发与训练差距</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>新均衡</td>
+<td style="text-align: right;">124.51 → 122.49</td>
+<td style="text-align: right;">213.20 → 213.56</td>
+<td style="text-align: right;">88.70 → 91.07</td>
+</tr>
+<tr>
+<td>新动态</td>
+<td style="text-align: right;">126.74 → 124.79</td>
+<td style="text-align: right;">216.21 → 216.70</td>
+<td style="text-align: right;">89.48 → 91.91</td>
+</tr>
+</tbody>
+</table></div>
+<p>24 个续训方案从 6k 到 24k 全部呈现训练误差下降、开发误差上升，平均变化 −1.70 / +0.40 mm。16 个从头训练方案从 24k 到 48k 也全部如此，平均变化 −9.99 / +1.61 mm。说明后半程存在过拟合迹象。起点已有很大差距，训练探针和留出集有不同的动作分布，仅凭差距不能确认是数据重复、域偏移或控制器适配中的哪一种原因。</p>
+<h3>同起点消融</h3>
+<p>在六条预定短片的快速检查中，每阶段包含 2 条跳跃、4 条非跳，单机位、10 秒。末阶段相对相同起点的无额外监督对照，五个起点等权。仅加实拍使平均命中增加 4.2 次，跳跃路径误差增加 3.51 mm。仅加合成增加 1.4 次，路径误差增加 17.54 mm。混合输入并加入速度、加速度和路径约束增加 9.2 次，路径误差增加 21.32 mm。混合加强教师约束增加 8.4 次，路径误差增加 6.66 mm。小样本筛查不替代终审，配置同时改动时也不能把结果全归功于某一损失项。</p>
+<p>快速检查命中最高的是从头训练的 fresh_emb3_velocity 48k，达到 31/369，但固定集新增一次失败。全部 92 个阶段里，X2 只有 fresh_emb3_mixed 48k 在这组短片中命中过一次，不能视为稳定离地。</p>
+<p><a href="audit/ranking.csv">完整主批排序</a> · <a href="audit/screens.csv">92 个快速筛查阶段</a> · <a href="audit/ablation.csv">同起点消融</a> · <a href="audit/probe.csv">探针汇总</a> · <a href="audit/forecast.csv">分输入域与种子</a></p>
+<h2>4　新旧五模型的闭环动作质量</h2>
+<p>固定 100 ms 模拟延迟，使用缓存视觉特征。统一同源、同机位、同种子、同构型配对。前后批 Events 逐例参考列相同，采用五模型均可比较的交集。排序不使用本节结果。</p>
+<h3>原地开合跳</h3>
+<p>仅两条独立 MotionPRO 开合跳，4 机位 × 3 种子 × 3 身体，合计 72 次执行。0.5–10 秒共同观察窗内，源双脚相对最低分位均抬高超过 4 cm 且持续至少 3 帧，得到 41 次参考机会，跨执行累计 1,476 次。独立用足压卸载复核，累计 1,368 次。仿真无地面接触时长按 200 Hz 计，事件中心差不超过 120 ms 一一匹配。高标准列重新以至少 100 ms 离地匹配。重复执行只检验稳定性。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">≥50 ms / 1,476</th>
+<th style="text-align: right;">≥100 ms / 1,476</th>
+<th style="text-align: right;">卸载匹配 / 1,368</th>
+<th style="text-align: right;">根高幅度 cm</th>
+<th style="text-align: right;">12 点 mm</th>
+<th style="text-align: right;">水平误差 mm</th>
+<th style="text-align: right;">滑步 mm/帧</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Events</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">3.20</td>
+<td style="text-align: right;">80.42</td>
+<td style="text-align: right;">213.46</td>
+<td style="text-align: right;">1.20</td>
+</tr>
+<tr>
+<td>旧均衡</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">6.78</td>
+<td style="text-align: right;">81.41</td>
+<td style="text-align: right;">335.59</td>
+<td style="text-align: right;">1.96</td>
+</tr>
+<tr>
+<td>新均衡</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">29</td>
+<td style="text-align: right;">6.92</td>
+<td style="text-align: right;">79.71</td>
+<td style="text-align: right;">361.60</td>
+<td style="text-align: right;">2.14</td>
+</tr>
+<tr>
+<td>旧动态</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;">5.96</td>
+<td style="text-align: right;">80.60</td>
+<td style="text-align: right;">352.06</td>
+<td style="text-align: right;">1.98</td>
+</tr>
+<tr>
+<td>新动态</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">73</td>
+<td style="text-align: right;">7.86</td>
+<td style="text-align: right;">81.26</td>
+<td style="text-align: right;">327.32</td>
+<td style="text-align: right;">2.14</td>
+</tr>
+</tbody>
+</table></div>
+<p>新动态比直接父模型旧均衡多 49 次短时命中、24 次持续命中，水平误差降低 8.26 mm，脚滑增加 0.18 mm/帧。相对 Events，路径误差高 113.86 mm。79 次中 G1 贡献 7 次，T2 贡献 72 次，X2 没有命中。按种子 2、7、17 分别为 20、42、17 次。表现最好的一条为 T2 种子 7 的第 11 段机位 1，命中 10/21。三个种子的命中总数仍然只有 5.35%，持续命中占 1.69%。</p>
+<h3>X2 的幅度与执行限制</h3>
+<div class="table"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">指令幅度 cm</th>
+<th style="text-align: right;">骨盆幅度 cm</th>
+<th style="text-align: right;">高度相关性</th>
+<th style="text-align: right;">最长无接触 ms</th>
+<th style="text-align: right;">12 点 mm</th>
+<th style="text-align: right;">水平误差 mm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Events</td>
+<td style="text-align: right;">9.24</td>
+<td style="text-align: right;">3.12</td>
+<td style="text-align: right;">−0.07</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">89.05</td>
+<td style="text-align: right;">193.33</td>
+</tr>
+<tr>
+<td>旧均衡</td>
+<td style="text-align: right;">12.74</td>
+<td style="text-align: right;">5.42</td>
+<td style="text-align: right;">0.66</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">89.41</td>
+<td style="text-align: right;">310.26</td>
+</tr>
+<tr>
+<td>新均衡</td>
+<td style="text-align: right;">14.55</td>
+<td style="text-align: right;">5.58</td>
+<td style="text-align: right;">0.62</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">87.56</td>
+<td style="text-align: right;">361.11</td>
+</tr>
+<tr>
+<td>旧动态</td>
+<td style="text-align: right;">11.95</td>
+<td style="text-align: right;">4.80</td>
+<td style="text-align: right;">0.51</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">88.53</td>
+<td style="text-align: right;">335.72</td>
+</tr>
+<tr>
+<td>新动态</td>
+<td style="text-align: right;">14.72</td>
+<td style="text-align: right;">6.35</td>
+<td style="text-align: right;">0.73</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">89.23</td>
+<td style="text-align: right;">296.71</td>
+</tr>
+</tbody>
+</table></div>
+<p>源骨盆幅度 17.85 cm。新动态的 X2 能跟上更多节奏，但实际幅度只达到指令的约 43%，最长无接触 30 ms，五模型均为 0/492。上次用带未来真值目标直接驱动 X2 仍为 0/41。本轮 720 次控制对照中，将踝力矩上限放宽 50% 仍是 0/492。把踝与骨盆目标变化一起放大，只带来两次短命中，且恶化路径和落地冲击。应优先查相位、起跳前卸载和关节动作分配，现有证据不能将问题单独归因于某一个关节。</p>
+<p><a href="audit/jump_detail.csv">360 次开合跳接触与持续时间</a> · <a href="audit/interventions.csv">仿真干预</a></p>
+<h3>普通动作与高抬腿</h3>
+<p>非跳动作按 10 条 MotionPRO 录制 × 4 机位 × 3 种子 × 3 身体共 360 次，Events 359 次完整，四个候选均 360 次完整。下表非跳指标只看共同完整 359 次。扩展集另有 24 个动作家族、648 次共同完成的轨迹，用同构型物理参考的 14 点误差。高抬腿切片要求左右踝高度差 ≥30 cm 至少累计 10 帧，包含多种动作。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">非跳 12 点 mm</th>
+<th style="text-align: right;">踝 mm</th>
+<th style="text-align: right;">腕 mm</th>
+<th style="text-align: right;">根 XY mm</th>
+<th style="text-align: right;">滑步 mm/帧</th>
+<th style="text-align: right;">扩展 14 点 mm</th>
+<th style="text-align: right;">高抬腿误差 mm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Events</td>
+<td style="text-align: right;">90.01</td>
+<td style="text-align: right;">93.15</td>
+<td style="text-align: right;">153.65</td>
+<td style="text-align: right;">254.53</td>
+<td style="text-align: right;">1.04</td>
+<td style="text-align: right;">68.14</td>
+<td style="text-align: right;">144.11</td>
+</tr>
+<tr>
+<td>旧均衡</td>
+<td style="text-align: right;">91.58</td>
+<td style="text-align: right;">96.29</td>
+<td style="text-align: right;">154.66</td>
+<td style="text-align: right;">258.81</td>
+<td style="text-align: right;">1.05</td>
+<td style="text-align: right;">67.90</td>
+<td style="text-align: right;">148.63</td>
+</tr>
+<tr>
+<td>新均衡</td>
+<td style="text-align: right;">90.24</td>
+<td style="text-align: right;">95.24</td>
+<td style="text-align: right;">152.05</td>
+<td style="text-align: right;">274.47</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">67.10</td>
+<td style="text-align: right;">154.12</td>
+</tr>
+<tr>
+<td>旧动态</td>
+<td style="text-align: right;">90.66</td>
+<td style="text-align: right;">95.69</td>
+<td style="text-align: right;">153.44</td>
+<td style="text-align: right;">272.73</td>
+<td style="text-align: right;">1.10</td>
+<td style="text-align: right;">66.63</td>
+<td style="text-align: right;">150.63</td>
+</tr>
+<tr>
+<td>新动态</td>
+<td style="text-align: right;">91.24</td>
+<td style="text-align: right;">96.16</td>
+<td style="text-align: right;">154.33</td>
+<td style="text-align: right;">261.44</td>
+<td style="text-align: right;">1.09</td>
+<td style="text-align: right;">68.27</td>
+<td style="text-align: right;">146.63</td>
+</tr>
+</tbody>
+</table></div>
+<p>新均衡的腕和扩展集上肢有所改善，但比 Events 的高抬腿误差高约 10 mm，非跳路径误差高约 20 mm。新动态的非跳姿态和踝误差均高于 Events。原验收按每组和每条轨迹检查，任何一项退步均不通过，两款候选均未达标。</p>
+<p><a href="audit/quality.csv">五模型全表，含身体、种子、机位与动作家族</a></p>
+<h2>5　独立新增输入上的迁移</h2>
+<p>单一预测器种子 2。独立的 MotionPRO 321 路和 AIST++ 94 路使用新留出动作生成的渲染输入，HAA 400 路为真实视频。每个模型跑 2,445 条轨迹。完整数包括每个候选的全部输入。几何误差只取五模型共同完整的 924 条 MotionPRO、276 条 AIST++ 和 1,051 条 HAA。HAA 没有同步人体位置真值，只检查可观察的执行指标。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>模型</th>
+<th style="text-align: right;">MP 完整 / 963</th>
+<th style="text-align: right;">MP 12 点 mm</th>
+<th style="text-align: right;">MP 快速抬腿 12 点 mm</th>
+<th style="text-align: right;">AIST++ 12 点 mm</th>
+<th style="text-align: right;">AIST++ 腾空 / 72</th>
+<th style="text-align: right;">HAA 完整 / 1,200</th>
+<th style="text-align: right;">HAA 滑步 mm/帧</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Events</td>
+<td style="text-align: right;">944</td>
+<td style="text-align: right;">91.03</td>
+<td style="text-align: right;">97.48</td>
+<td style="text-align: right;">142.07</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1,091</td>
+<td style="text-align: right;">1.41</td>
+</tr>
+<tr>
+<td>旧均衡</td>
+<td style="text-align: right;">929</td>
+<td style="text-align: right;">89.42</td>
+<td style="text-align: right;">94.50</td>
+<td style="text-align: right;">141.17</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1,085</td>
+<td style="text-align: right;">1.47</td>
+</tr>
+<tr>
+<td>新均衡</td>
+<td style="text-align: right;">940</td>
+<td style="text-align: right;">91.61</td>
+<td style="text-align: right;">96.04</td>
+<td style="text-align: right;">139.77</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,113</td>
+<td style="text-align: right;">1.68</td>
+</tr>
+<tr>
+<td>旧动态</td>
+<td style="text-align: right;">941</td>
+<td style="text-align: right;">91.31</td>
+<td style="text-align: right;">96.22</td>
+<td style="text-align: right;">139.67</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,114</td>
+<td style="text-align: right;">1.65</td>
+</tr>
+<tr>
+<td>新动态</td>
+<td style="text-align: right;">927</td>
+<td style="text-align: right;">89.84</td>
+<td style="text-align: right;">94.99</td>
+<td style="text-align: right;">140.90</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1,086</td>
+<td style="text-align: right;">1.50</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>AIST++ 每个模型均完成 276/282。5 个留出动作窗内仅有 12 次独立严格几何腾空，2 个渲染角度、3 个身体构成 72 次机会，不能与开合跳的宽松脚高判据相加。新动态的 1 次命中来自 T2，X2 为 0。开合跳上的改善没有稳定迁移到舞蹈。</li>
+<li>在 MotionPRO 快速抬腿的 186 次配对中，新动态把 12 点误差降至 94.99 mm，但踝误差 124.81 mm，与 Events 的 124.76 mm 接近。新均衡的路径误差从 Events 的 169.34 mm 降至 148.97 mm，身体端点和全身均值应分开检查。</li>
+<li>对 Events 逐例核对，在新增 MotionPRO 上新均衡新增 7 次失败、恢复 3 次，新动态新增 18 次、恢复 1 次。HAA 上新均衡新增 15 次、恢复 37 次，新动态新增 26 次、恢复 21 次。净完成率上升仍可能掩盖原本能执行的片段丢失。实际原因需结合人检、初始化与终止类型复查。</li>
+</ul>
+<p><a href="audit/held.csv">按来源、动作和身体的五模型交集</a></p>
+<h2>6　六种身体与三类接口</h2>
+<p>本项冻结三个已有预测器，即 Events、旧均衡和旧动态。三种原生身体及另外三种身体的直接接入、最近模板、合成动作校准均共用同一 Morph 权重。每个身体与接口合并 432 条 MotionPRO 轨迹，含 72 条开合跳。没有使用本次新均衡与新动态，不能从这张表推出换新预测器的增益。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>身体与设置</th>
+<th style="text-align: right;">完整 / 432</th>
+<th style="text-align: right;">平均时长 s</th>
+<th style="text-align: right;">完整开合跳 / 72</th>
+<th style="text-align: right;">仅在完整开合跳中的命中</th>
+<th style="text-align: right;">非跳离地次数</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1 原生</td>
+<td style="text-align: right;">431</td>
+<td style="text-align: right;">18.00</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">2 / 1,476</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>T2 原生</td>
+<td style="text-align: right;">432</td>
+<td style="text-align: right;">18.00</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">44 / 1,476</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>X2 原生</td>
+<td style="text-align: right;">432</td>
+<td style="text-align: right;">18.00</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">0 / 1,476</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>K1 最近模板</td>
+<td style="text-align: right;">335</td>
+<td style="text-align: right;">15.95</td>
+<td style="text-align: right;">72</td>
+<td style="text-align: right;">2 / 1,476</td>
+<td style="text-align: right;">75</td>
+</tr>
+<tr>
+<td>K1 合成校准</td>
+<td style="text-align: right;">295</td>
+<td style="text-align: right;">14.77</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;">0 / 1,372</td>
+<td style="text-align: right;">127</td>
+</tr>
+<tr>
+<td>PM01 最近模板</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2.44</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">无可比较轨迹</td>
+<td style="text-align: right;">450</td>
+</tr>
+<tr>
+<td>PM01 合成校准</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">7.07</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0 / 248</td>
+<td style="text-align: right;">1,402</td>
+</tr>
+<tr>
+<td>天工 最近模板</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">6.81</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">无可比较轨迹</td>
+<td style="text-align: right;">2,967</td>
+</tr>
+<tr>
+<td>天工 合成校准</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">11.61</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">33 / 492</td>
+<td style="text-align: right;">3,270</td>
+</tr>
+</tbody>
+</table></div>
+<p>三具新身体直接接入均为 0/432。K1 最近模板在这个分区最稳定，但 12 点误差仍为 120.48 mm。PM01 校准后的原始 163 次命中全部来自最后未跑完的片段。天工校准后原始 223 次命中只有 33 次来自完整片段，完整轨迹的水平误差仍约 3.33 米，非跳离地频繁。判定成功必须同时考虑稳定、路径和接触，避免把失稳弹跳误解为模仿改善。三具新身体在更短的固定 DEV 上校准完成数为 189、160、162 / 216，不能外推至 18 秒 MotionPRO。</p>
+<p><a href="audit/morph.csv">按构型、模板和输入拆分</a> · <a href="audit/morph_stable.csv">仅完整开合跳复核</a></p>
+<h2>7　RL 的收益与代价</h2>
+<p>视觉、解码与 Morph 冻结，仿真中用镜像 PGPE 与 Adam 优化 27 个有界髋膝踝修正参数。总计 11,880 次更新和 142,560 个训练回合。三个父模型均为已有模型，选定训练检查点后每个策略使用相同的 48 条 DEV 配对，共 4,320 次。每个策略 164 次参考起跳机会，来自两条开合跳和四机位。这里评估真实非零候选，部署保留零修正。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>身体</th>
+<th style="text-align: right;">策略数</th>
+<th style="text-align: right;">起跳命中增加</th>
+<th style="text-align: right;">跳跃路径变差</th>
+<th style="text-align: right;">普通动作 12 点变差</th>
+<th style="text-align: right;">非跳离地增加</th>
+<th style="text-align: right;">单策略最大命中增量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">+6</td>
+</tr>
+<tr>
+<td>T2</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">+31</td>
+</tr>
+<tr>
+<td>X2</td>
+<td style="text-align: right;">36</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">27</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">+1</td>
+</tr>
+<tr>
+<td>合计</td>
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">38</td>
+<td style="text-align: right;">69</td>
+<td style="text-align: right;">41</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">—</td>
+</tr>
+</tbody>
+</table></div>
+<p>训练内双重保护通过 0/90，独立 DEV 全部保护并增益通过 0/90，无新增中止。T2 事后最高增量来自旧均衡与 release 奖励、策略种子 7。它将 12/164 提至 43/164，持续至少 100 ms 的命中从 0 提至 22，跳跃路径误差从 455 升至 507 mm，脚滑从 1.95 升至 2.16 mm/帧，峰值足力从 4.59 升至 5.31 倍体重。X2 仅五个策略各新增一次短命中，均未达到 100 ms。把 X2 dual 训练时长加倍的 9 个策略中仅 1 个增加一次命中。</p>
+<p><a href="audit/rl_policies.csv">90 个策略逐项复核</a> · <a href="audit/rl_groups.csv">分奖励、训练时长、父模型与身体</a></p>
+<h2>8　ROS 2 单卡流式验收</h2>
+<p>同一张物理卡 0，种子 2，6 个输入交错轮换 5 组配置，每次串行回放产生三体轨迹。每列时延为 18 路各自分位数的等权平均，从读帧和缩放完成至对应指令首次作用于仿真物理步。未计真实相机曝光、驱动、通信、电机响应。真实非零 RL 计时固定为旧均衡、dual、策略种子 2，与上节事后最佳增量策略不同。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>组别</th>
+<th style="text-align: right;">全部绝对项通过 / 18</th>
+<th style="text-align: right;">P95 ms</th>
+<th style="text-align: right;">P99 ms</th>
+<th style="text-align: right;">控制 Hz</th>
+<th style="text-align: right;">过期率</th>
+<th style="text-align: right;">流式开合跳命中 / 123</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Events</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">116.91</td>
+<td style="text-align: right;">130.94</td>
+<td style="text-align: right;">48.22</td>
+<td style="text-align: right;">2.64%</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>新均衡</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">118.57</td>
+<td style="text-align: right;">126.91</td>
+<td style="text-align: right;">49.45</td>
+<td style="text-align: right;">0.28%</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>新动态</td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">117.74</td>
+<td style="text-align: right;">133.22</td>
+<td style="text-align: right;">48.79</td>
+<td style="text-align: right;">1.98%</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr>
+<td>旧均衡</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">115.13</td>
+<td style="text-align: right;">121.71</td>
+<td style="text-align: right;">49.58</td>
+<td style="text-align: right;">0.22%</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>旧均衡 + RL</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">122.20</td>
+<td style="text-align: right;">129.87</td>
+<td style="text-align: right;">48.42</td>
+<td style="text-align: right;">2.24%</td>
+<td style="text-align: right;">5</td>
+</tr>
+</tbody>
+</table></div>
+<p>绝对门槛要求每路 P95 ≤150 ms、P99 ≤250 ms、首包 ≤250 ms、视觉 ≥9.5 Hz、控制 ≥49 Hz、过期率 ≤1%，且跑完整段。超限集中在控制频率与过期率。新动态的 iron_t2 和第 11 段开合跳均有未通过的流。正式相对判据还要求五个时序指标不退步。新均衡通过绝对和容差验收，但有 13/18 路 P95 比 Events 更高，未通过严格保护。新动态没有通过绝对验收，最差一路过期率约 11.07%。</p>
+<p>旧均衡开启固定 RL 后，P95 高约 7.07 ms，18 路绝对通过数降至 6。回放存在系统抖动，不能把全部时差直接认定为 RL 算子的耗时。新均衡读帧后均值约 103.60 ms，其中检测 17.45 ms、视觉特征 44.78 ms、预测 6.81 ms、指令 8.21 ms，仍有排队、等待、控制和物理开始等时间。30 次回放中的所有离地命中均来自 T2，X2 仍未通过跳跃验证。</p>
+<p><a href="audit/realtime.csv">实时性汇总</a> · <a href="audit/timing.csv">逐路分段耗时</a> · <a href="audit/live_deltas.csv">同源差值</a> · <a href="audit/live_jumps.csv">流式跳跃与接触</a></p>
+<h2>9　下一轮需要辨别的三件事</h2>
+<ol>
+<li>分别报告动作几何、模型可见的 RGB 与控制器可执行的目标。翻滚、空翻等动作先用带未来的真值做诊断，再做流式因果预测。将起跳、旋转、落地以及落地后稳定保持独立计分。</li>
+<li>采用录制或表演者分组的留出和样本去重，每次并列报告独立事件与跨视角重复次数。训练阶段提高独立高动态动作的覆盖，限制单事件重复，并在更早的检查点核对非跳与路径。</li>
+<li>对每一具新身体同时报告未经适配、接口适配和策略微调。把失稳、新增失败、脚滑、冲击与实时性列为独立保护项，保留每次失败记录。未经验证的候选不自动晋级。</li>
+</ol></main></body></html>

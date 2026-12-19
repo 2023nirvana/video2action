@@ -1,0 +1,206 @@
+[
+ {
+  "src": "jump_dynamic.mp4",
+  "sha256": "a1920072810e0e37a74b04d56013da6344f464a3f3ab9d5fea92ddef39f1fd4c",
+  "chapters": [
+   {
+    "id": "mpdev05_leg_motion_v1",
+    "chapter": "1",
+    "title": "Jumping jacks",
+    "start_s": "0.0"
+   },
+   {
+    "id": "mpdev11_leg_motion_v3",
+    "chapter": "2",
+    "title": "Jumping jacks",
+    "start_s": "10.0"
+   },
+   {
+    "id": "mpdev02_lateral_speed_v0",
+    "chapter": "3",
+    "title": "Lateral speed",
+    "start_s": "20.0"
+   },
+   {
+    "id": "mpdev09_turning_v1",
+    "chapter": "4",
+    "title": "Turning",
+    "start_s": "30.0"
+   }
+  ],
+  "avg_frame_rate": "25/1",
+  "duration": "40.000000",
+  "nb_frames": "1000"
+ },
+ {
+  "src": "jump_balanced.mp4",
+  "sha256": "74ea7871e830f1f1d217aa4325e817c5c2ba4d4222488a093f43d6010d9b975d",
+  "chapters": [
+   {
+    "id": "mpdev05_leg_motion_v1",
+    "chapter": "1",
+    "title": "Jumping jacks",
+    "start_s": "0.0"
+   },
+   {
+    "id": "mpdev11_leg_motion_v3",
+    "chapter": "2",
+    "title": "Jumping jacks",
+    "start_s": "10.0"
+   },
+   {
+    "id": "mpdev02_lateral_speed_v0",
+    "chapter": "3",
+    "title": "Lateral speed",
+    "start_s": "20.0"
+   },
+   {
+    "id": "mpdev09_turning_v1",
+    "chapter": "4",
+    "title": "Turning",
+    "start_s": "30.0"
+   }
+  ],
+  "avg_frame_rate": "25/1",
+  "duration": "40.000000",
+  "nb_frames": "1000"
+ },
+ {
+  "src": "balanced.mp4",
+  "sha256": "b7d390237c7f9630e477290e5b7de614cf858e6d2a57c29444a17ea95f0a14b2",
+  "chapters": [
+   {
+    "chapter": "1",
+    "title": "Curtsy lunge to crunch",
+    "start_s": "0.0"
+   },
+   {
+    "chapter": "2",
+    "title": "Battle rope",
+    "start_s": "19.7"
+   },
+   {
+    "chapter": "3",
+    "title": "Dancer pose",
+    "start_s": "21.9"
+   },
+   {
+    "chapter": "4",
+    "title": "Cajon drum",
+    "start_s": "23.7"
+   },
+   {
+    "chapter": "5",
+    "title": "Air hockey",
+    "start_s": "26.9"
+   },
+   {
+    "chapter": "6",
+    "title": "Javelin throw",
+    "start_s": "27.7"
+   },
+   {
+    "chapter": "7",
+    "title": "Dart throw",
+    "start_s": "29.1"
+   },
+   {
+    "chapter": "8",
+    "title": "Air hockey",
+    "start_s": "30.2"
+   },
+   {
+    "chapter": "9",
+    "title": "Hula hoop",
+    "start_s": "31.0"
+   },
+   {
+    "chapter": "10",
+    "title": "Reverse lunge pulses",
+    "start_s": "32.3"
+   },
+   {
+    "chapter": "11",
+    "title": "Standing crunch",
+    "start_s": "52.0"
+   },
+   {
+    "chapter": "12",
+    "title": "Windsurfing",
+    "start_s": "71.7"
+   }
+  ],
+  "avg_frame_rate": "20/1",
+  "duration": "73.900000",
+  "nb_frames": "1478"
+ },
+ {
+  "src": "dynamic.mp4",
+  "sha256": "6cc8998e840ea5c82b0112e7a10f080115078ddb8738c6c9e2dfa24f6c574961",
+  "chapters": [
+   {
+    "chapter": "1",
+    "title": "Curtsy lunge to crunch",
+    "start_s": "0.0"
+   },
+   {
+    "chapter": "2",
+    "title": "Battle rope",
+    "start_s": "19.7"
+   },
+   {
+    "chapter": "3",
+    "title": "Dancer pose",
+    "start_s": "21.9"
+   },
+   {
+    "chapter": "4",
+    "title": "Cajon drum",
+    "start_s": "23.7"
+   },
+   {
+    "chapter": "5",
+    "title": "Air hockey",
+    "start_s": "26.9"
+   },
+   {
+    "chapter": "6",
+    "title": "Javelin throw",
+    "start_s": "27.7"
+   },
+   {
+    "chapter": "7",
+    "title": "Air hockey",
+    "start_s": "29.1"
+   },
+   {
+    "chapter": "8",
+    "title": "Dart throw",
+    "start_s": "29.9"
+   },
+   {
+    "chapter": "9",
+    "title": "Cleaning windows",
+    "start_s": "31.0"
+   },
+   {
+    "chapter": "10",
+    "title": "Standing crunch",
+    "start_s": "32.8"
+   },
+   {
+    "chapter": "11",
+    "title": "Reverse lunge pulses",
+    "start_s": "52.5"
+   },
+   {
+    "chapter": "12",
+    "title": "Lunge with side reach",
+    "start_s": "72.2"
+   }
+  ],
+  "avg_frame_rate": "20/1",
+  "duration": "91.900000",
+  "nb_frames": "1838"
+ }
+]

@@ -1,0 +1,252 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Video2Action · 结果与方法</title><style>
+@font-face{font-family:SC;src:url(../progress-20261217/evidence/sc-Regular.woff);font-weight:100 540;font-display:swap}
+@font-face{font-family:SC;src:url(../progress-20261217/evidence/sc-Bold.woff);font-weight:550 900;font-display:swap}
+:root{color-scheme:dark;--bg:#0c1219;--line:#283541;--card:#121c26;--light:#edf3fa;--dim:#a6b6c5;--gold:#ffca7a;--mint:#55e3c3;--sky:#8dbaff;--pink:#ff9d90}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",SC,sans-serif;color:var(--light)}main,nav>div{max-width:1512px;width:93%;margin:auto}nav{background:#0c1219fa;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:8}nav>div,.row,.tools,.top{display:flex;align-items:center;gap:14px}nav>div{height:60px}nav strong{font:750 18px/1 system-ui;letter-spacing:-.8px}nav strong i{color:var(--mint);font-style:normal}nav .menu{display:flex;gap:22px;margin-left:auto;overflow:auto;white-space:nowrap;scrollbar-width:none}nav a{color:var(--dim);font-size:14px}
+a,a:hover,summary{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}nav a{color:var(--dim)}a:focus-visible,button:focus-visible{outline:2px solid var(--gold)}.label,.tag,small{font:600 12px/1.6 ui-monospace,monospace;color:var(--mint);letter-spacing:1px}header{display:flex;justify-content:space-between;gap:24px;align-items:center;padding:29px 0 22px}h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,3.05vw,51px);line-height:1.25;letter-spacing:-1.6px;margin:7px 0 9px}h2{font-size:clamp(21px,2.2vw,35px);line-height:1.4;letter-spacing:-.6px;margin:3px 0 14px}h3{font-size:18px;margin-bottom:7px}p,.sub,.muted{color:var(--dim)}p+p{margin-top:8px}b{color:var(--light)}em{color:var(--gold);font-style:normal}
+.stats{display:flex;gap:18px;flex-shrink:0}.stats div{border-left:1px solid var(--line);padding:0 0 0 18px}.stats b{display:block;font:650 clamp(22px,2.1vw,34px)/1.35 system-ui;letter-spacing:-1px}.stats span{font-size:13px;color:var(--dim)}
+.viewer,.two,.three{display:grid;gap:15px;align-items:stretch;grid-template-columns:minmax(0,1fr) minmax(285px,25%)}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.card,.deck{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden;min-width:0}.card{padding:20px}.deck video{display:block;width:100%;aspect-ratio:16/9;background:#070b10}.tools{padding:10px 13px;gap:8px;flex-wrap:wrap;border-bottom:1px solid var(--line)}button,select,input{color:var(--light);background:#1a2734;font:inherit;cursor:pointer;padding:6px 11px;border:1px solid #324658;border-radius:7px;max-width:100%;font-size:14px}button:hover,select:hover,button.on{border-color:var(--mint);color:var(--mint)}.tools a{margin-left:auto;font-size:13px}.caption{padding:15px 18px 17px}.caption b{font-size:17px}.caption p{font-size:14px;margin-top:4px}.side{display:flex;flex-direction:column}.top{justify-content:space-between;padding:15px;border-bottom:1px solid var(--line)}#playlist{overflow:auto;flex:1;height:0;scrollbar-width:thin;scrollbar-color:#334559 transparent}button.clip{display:flex;gap:11px;width:100%;border:0;text-align:left;align-items:center;border-radius:0;border-bottom:1px solid var(--line);background:transparent;padding:13px}.clip.on,.clip:hover{background:#172f34}.clip.on{box-shadow:inset 3px 0 var(--mint)}.clip img{width:34%;border-radius:5px;aspect-ratio:16/9}.clip span{display:block;font-size:12px;color:var(--dim);margin-top:3px}.clip strong{font-weight:600}.note{font-size:13px;line-height:1.65;color:var(--dim);padding-top:11px}
+section{scroll-margin-top:68px;margin-top:40px;padding-top:26px;border-top:1px solid var(--line)}section .head,.filters{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px}.filters{justify-content:flex-start;margin:9px 0 14px}.table{overflow-x:auto;margin:14px 0;max-width:100%;border:1px solid var(--line);border-radius:10px}table{font-variant-numeric:tabular-nums;border-collapse:collapse;width:100%;white-space:nowrap;text-align:right;background:#111a24;font-size:14px}th{color:var(--dim);font-weight:500;background:#182532}td,th{padding:10px 13px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:#15212c}tr:hover td{background:#1a2b37}.good{color:var(--mint)}.warn{color:var(--gold)}.bars{padding:8px 0}.bar{display:grid;grid-template-columns:98px minmax(20px,1fr) 55px;align-items:center;gap:13px;padding:9px 0;font-size:14px}.bar>i{background:#233242;height:12px;border-radius:3px;overflow:hidden}.bar i b{display:block;background:var(--mint);height:100%}.bar>strong{text-align:right}.card .large{font-weight:620;font-size:27px;font-variant-numeric:tabular-nums;line-height:1.45;display:block;margin:0 0 6px;color:var(--mint)}.flow{display:flex;align-items:stretch;gap:7px;margin:12px 0;flex-wrap:wrap}.flow span{padding:13px;flex:1;background:var(--card);border:1px solid var(--line);border-radius:8px;min-width:145px}.flow small{display:block}.downloads{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.downloads a{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--card)}.downloads a span{display:block;color:var(--dim);font:12px/1.65 ui-monospace,monospace}.tabs{display:flex;gap:6px;flex-wrap:wrap}.warning{color:#ffcb80;background:#261f19;border:1px solid #53422e;padding:14px 17px;border-radius:9px;margin-top:16px}footer{margin:40px 0;padding:20px 0;border-top:1px solid var(--line);color:var(--dim)}
+@media(max-width:1050px){header{display:block}.stats{margin-top:15px}.stats div:first-child{border:none;padding-left:0}.three{grid-template-columns:1fr}.downloads{grid-template-columns:repeat(3,minmax(0,1fr))}.menu{margin-left:10px!important}}
+@media(max-width:850px){.viewer,.two{grid-template-columns:minmax(0,1fr)}.side .top{padding:8px 13px}#playlist{display:flex;flex:initial;height:auto}button.clip{display:block;min-width:166px;padding:9px}.clip img{width:100%}.clip strong{display:block;padding-top:5px;font-size:13px}.clip span{font-size:11px}.clip.on{box-shadow:inset 0 2px var(--mint)}.downloads{grid-template-columns:repeat(2,minmax(0,1fr))}nav>div{gap:5px;height:50px}.menu{gap:15px!important}nav strong{font-size:15px}header{padding-top:20px}.stats{gap:13px}.stats div{padding-left:13px}.stats b{font-size:22px}.card{padding:14px}section{margin-top:30px}.tools{gap:6px}.tools>*{font-size:12px}.caption{padding:12px 13px}.label{letter-spacing:.5px}#chap{max-width:63vw}h1{letter-spacing:-1px}}
+main{max-width:1150px;margin-bottom:100px}h2,h3,h1{margin-top:28px}p{margin:14px 0}h1{font-size:32px}td:first-child{max-width:37vw;white-space:normal}code{overflow-wrap:anywhere}</style></head><body><nav><div><a href="./">← 返回进度主页</a></div></nav><main><h1>六构型配对与启元 Q1 验证</h1>
+<h2>哪些结果对应哪些模型</h2>
+<p>12 月 17 日六构型实验在当天训练结束前就已签收。其 7,938 次回放使用 Events、12 月 16 日均衡和动态三组现成模型。三种模型、三个种子、四机位和 12 个真人源组成每个接口 432 条 18 秒记录。另有每接口 216 条三域短动作、144 条带未来真值的对照和 18 条静态诊断。旧回执全量逐项校验，原生三体重放 1,944 条逐值复现。</p>
+<p>为回答 12 月 17 日的新候选有无改善，12 月 20 日另取归档的实际五点命令，按完全相同的种子、机位、输入、物理模型、校准参数和策略逐项配对。12 月 17 日均衡来自 12 月 16 日动态继续训练 24k，12 月 17 日动态来自 12 月 16 日均衡继续训练 24k。新候选均使用新增实拍区间分支。另比较 Events 基线。没有打开 TEST，也不回写模型。</p>
+<p><a href="bodies/previous.csv">汇总数据</a> · <a href="bodies/previous_traces.csv">7,938 次回执明细</a> · <a href="bodies/six.csv">六体同输入配对</a> · <a href="bodies/boundaries.json">当前配齐的机位和种子</a> · <a href="bodies/six_v0s2.csv">固定第 0 机位、种子 2</a></p>
+<h2>训练前的全量观察</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>身体</th>
+<th>接口</th>
+<th style="text-align: right;">短动作完整 /216</th>
+<th style="text-align: right;">18 秒完整 /432</th>
+<th style="text-align: right;">12 点 mm</th>
+<th style="text-align: right;">根路径 mm</th>
+<th style="text-align: right;">足滑 mm/帧</th>
+<th style="text-align: right;">起跳命中 /1,476</th>
+<th style="text-align: right;">其中最终跑满</th>
+<th style="text-align: right;">非跳动作离地事件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1 Amber</td>
+<td>原生</td>
+<td style="text-align: right;">201</td>
+<td style="text-align: right;">431</td>
+<td style="text-align: right;">79.69</td>
+<td style="text-align: right;">283</td>
+<td style="text-align: right;">1.09</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>T2</td>
+<td>原生</td>
+<td style="text-align: right;">213</td>
+<td style="text-align: right;">432</td>
+<td style="text-align: right;">89.77</td>
+<td style="text-align: right;">282</td>
+<td style="text-align: right;">1.22</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">44</td>
+<td style="text-align: right;">8</td>
+</tr>
+<tr>
+<td>X2</td>
+<td>原生</td>
+<td style="text-align: right;">199</td>
+<td style="text-align: right;">432</td>
+<td style="text-align: right;">97.70</td>
+<td style="text-align: right;">243</td>
+<td style="text-align: right;">1.21</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<td>K1</td>
+<td>最近模板</td>
+<td style="text-align: right;">177</td>
+<td style="text-align: right;">335</td>
+<td style="text-align: right;">120.48</td>
+<td style="text-align: right;">353</td>
+<td style="text-align: right;">0.80</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">75</td>
+</tr>
+<tr>
+<td>K1</td>
+<td>合成校准</td>
+<td style="text-align: right;">189</td>
+<td style="text-align: right;">295</td>
+<td style="text-align: right;">125.66</td>
+<td style="text-align: right;">277</td>
+<td style="text-align: right;">0.57</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">127</td>
+</tr>
+<tr>
+<td>PM01</td>
+<td>最近模板</td>
+<td style="text-align: right;">88</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">无</td>
+<td style="text-align: right;">无</td>
+<td style="text-align: right;">无</td>
+<td style="text-align: right;">43</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">450</td>
+</tr>
+<tr>
+<td>PM01</td>
+<td>合成校准</td>
+<td style="text-align: right;">160</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">97.34</td>
+<td style="text-align: right;">587</td>
+<td style="text-align: right;">1.19</td>
+<td style="text-align: right;">163</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1,402</td>
+</tr>
+<tr>
+<td>天工</td>
+<td>最近模板</td>
+<td style="text-align: right;">123</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">134.99</td>
+<td style="text-align: right;">6,213</td>
+<td style="text-align: right;">19.02</td>
+<td style="text-align: right;">311</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">2,967</td>
+</tr>
+<tr>
+<td>天工</td>
+<td>合成校准</td>
+<td style="text-align: right;">162</td>
+<td style="text-align: right;">79</td>
+<td style="text-align: right;">144.07</td>
+<td style="text-align: right;">3,333</td>
+<td style="text-align: right;">9.84</td>
+<td style="text-align: right;">223</td>
+<td style="text-align: right;">33</td>
+<td style="text-align: right;">3,270</td>
+</tr>
+</tbody>
+</table></div>
+<p>这里的关节与路径只对各自完整执行的 MotionPRO 片子求均值。固定三域短动作与 18 秒的真人长动作使用不同来源，不能将差异解释为仅仅延长时长的因果效应。列出的起跳机会来自两个独立动作的 41 次抬脚，按四机位、三种子、三模型重复。机器人与地面无接触至少 50 ms，事件中心相差不超过 120 ms 计一次匹配。「其中最终跑满」保留整段结束前不跌倒的命中。非跳离地是指定的十条其他动作中出现的无接触，需结合具体动作判断。</p>
+<ul>
+<li>三具新身体直接接入均未跑满任何一段 18 秒真人输入。K1 使用最近模板时完整回放较多，但开合跳的根高幅度均值仅 1.53 cm。合成校准后 67/72 条跳跃跑满，未对准一次起跳。</li>
+<li>PM01 校准后 12/72 条跳跃完整，全部 163 次匹配来自最终跌倒的回放。仅看幸存的 23 条动作的 12 点误差会高估整体表现。</li>
+<li>天工校准后 24/72 条跳跃完整，33 次命中来自这些回放，另有 190 次来自最终跌倒的回放。即便是完整片段，平均路径误差仍约 3.3 米。天工的离地频次不能单独证明控制质量。</li>
+<li>X2 在完整片段中根路径误差较低，但起跳为零。上游策略训练包含 X2，不能称整链零样本。</li>
+</ul>
+<h2>新候选与各自父模型</h2>
+<p>以下固定种子 2、第 0 机位的 12 段。表中的「失去」与「恢复」分别计老版跑满而新版跌倒、老版跌倒而新版跑满的片数。误差差值只在双方均跑满的同一输入上计算，正值表示误差增加。两版的同名模型并非父子关系，故本表按实际训练来源配对。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>配置</th>
+<th>候选</th>
+<th style="text-align: right;">完整 旧→新</th>
+<th style="text-align: right;">失去 / 恢复</th>
+<th style="text-align: right;">共同完整</th>
+<th style="text-align: right;">12 点差 mm</th>
+<th style="text-align: right;">路径差 mm</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K1 校准</td>
+<td>新均衡</td>
+<td style="text-align: right;">7→7</td>
+<td style="text-align: right;">1 / 1</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">+1.11</td>
+<td style="text-align: right;">+25.70</td>
+</tr>
+<tr>
+<td>K1 校准</td>
+<td>新动态</td>
+<td style="text-align: right;">8→8</td>
+<td style="text-align: right;">1 / 1</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">+0.92</td>
+<td style="text-align: right;">+31.68</td>
+</tr>
+<tr>
+<td>K1 最近模板</td>
+<td>新均衡</td>
+<td style="text-align: right;">8→8</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">+1.18</td>
+<td style="text-align: right;">+44.48</td>
+</tr>
+<tr>
+<td>K1 最近模板</td>
+<td>新动态</td>
+<td style="text-align: right;">9→8</td>
+<td style="text-align: right;">1 / 0</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">+1.83</td>
+<td style="text-align: right;">+73.34</td>
+</tr>
+<tr>
+<td>PM01 校准</td>
+<td>新均衡</td>
+<td style="text-align: right;">0→1</td>
+<td style="text-align: right;">0 / 1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">无</td>
+<td style="text-align: right;">无</td>
+</tr>
+<tr>
+<td>PM01 校准</td>
+<td>新动态</td>
+<td style="text-align: right;">0→0</td>
+<td style="text-align: right;">0 / 0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">无</td>
+<td style="text-align: right;">无</td>
+</tr>
+<tr>
+<td>天工校准</td>
+<td>新均衡</td>
+<td style="text-align: right;">4→3</td>
+<td style="text-align: right;">2 / 1</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">−1.10</td>
+<td style="text-align: right;">−404.62</td>
+</tr>
+<tr>
+<td>天工校准</td>
+<td>新动态</td>
+<td style="text-align: right;">0→1</td>
+<td style="text-align: right;">0 / 1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">无</td>
+<td style="text-align: right;">无</td>
+</tr>
+</tbody>
+</table></div>
+<p>当前这组样本没有支持一致改善。相同的 7/12 或 8/12 会掩盖新增失败。天工的负误差变化只有两条可用配对。共 2,016 次新增回放包括 288 份新命令、三体原生、三体校准及 K1 最近模板。动态表按每个种子与机位凑齐 12 个源、5 个模型和全部接口才加入。分母最终为每对 144，仍只有 12 个独立源。全量新旧结论以 <a href="bodies/six.csv">配对 CSV</a> 和 <a href="bodies/boundaries.json">计算边界</a> 为准。所有视频都对应单段、单机位的观测。</p>
+<p><a href="media/jump05.mp4">六构型 05 开合跳</a> · <a href="media/walk01.mp4">六构型 01 行走</a> · <a href="media/arm06.mp4">六构型 06 手臂</a> · <a href="media/jump11.mp4">六构型 11 开合跳</a></p>
+<h2>启元 QYRO Q1</h2>
+<p>Q1 V3 使用厂商的 <a href="https://github.com/QyroTech/qyro-q1-urdf/tree/88853553312577e071c3905a8a65ae22b2c3e8ee">URDF 与 MJCF</a> 和 <a href="https://github.com/QyroTech/qyro_rl_mjlab/blob/c03c9c76358d2a75c425200f4cef80fd4f02e8a6/src/assets/robots/q1_v3/q1_v3_constants.py">MJLab 初态、增益与限幅</a>。已对照两个版本的惯量、几何、质量和关节轴及范围。启元原始构型为 22 个主动关节、总质量 16.917 kg。缺少标准接口中的腰俯仰和两侧各三维腕关节。参考位轴方向的最小余弦 0.920。125 维身体描述中 66 项落在原始范围以外，按旧方案裁剪。</p>
+<p>复用了与上述六体相同的冻结策略，安装适配后的 PD 位置执行器、平面和 200 Hz 物理时钟。控制频率 50 Hz，没有施加厂商训练环境中的随机电机延迟。所有图像输入使用 100 ms 固定模拟延迟。这里检验同一共享策略向 Q1 的仿真迁移，不能外推到厂商原生控制器或真机。</p>
+<ul>
+<li>直接使用物理描述站立 0.52 秒。使用 G1 最近模板或合成校准接口都能站满 20 秒。校准仅看静态与正弦动作，共 42 种候选和 18 次二次检查。未使用 DEV 反馈调整参数。</li>
+<li>第 05 段 20 次双脚抬高，12 月 16 日动态与 12 月 17 日均衡的直接接口均在 0.52 秒跌倒。G1 模板都完成 18 秒，两版起跳均为 0/20。两版合成校准分别在 14.18 和 13.52 秒跌倒。</li>
+<li>骨盆初始高度仅 0.423 m。为检查原判据对小机器人的影响，单独把跌倒高度从 0.30 放宽到 0.15 m，保持站立仍在 0.66 秒失败。只把策略输入的物理描述换成 G1 向量，保留相同物理模型、动作尺度、PD、初态和 0.30 m 判据，能站满 4 秒，目标角度裁剪比例从 96.85% 降至 9.09%。重复使用厂商 0.25 动作比例时，物理描述用时 0.54 秒，G1 向量站满 4 秒。该事后对照支持优先排查身体向量与策略响应，无法证明 G1 模板有充分的动态能力。</li>
+<li>Q1 任务包括 4 次静态复核、36 条离线真值五点和 2,160 条 RGB 五点命令重放，按相同接口分别统计。真值使用未来帧，只用于定位，不参与实时评分。标准 0.30 m 或 60° 的跌倒阈值保留。翻转动作需另设协议。</li>
+</ul>
+<p><a href="media/q1_05.mp4">Q1 05 开合跳</a> · <a href="media/q1_01.mp4">Q1 01 行走</a> · <a href="bodies/probe.csv">描述与高度判据对照</a> · <a href="bodies/q1_checks.csv">Q1 静态与真值检查</a> · <a href="bodies/q1_counts.csv">Q1 已执行条目汇总</a> · <a href="bodies/q1.csv">Q1 完整配对组</a></p>
+<p>所有视频均按存储的真实 50 Hz 物理状态抽样至 10 Hz。上排为父模型，下排为对应候选。左侧为同一真人输入。六体图中左三列用原生接口，右三列用原有合成校准接口。Q1 同屏依次展示直接物理描述、G1 模板、合成校准。跌倒后保留终止帧，逐段不重置。不同片段均独立初始化。</p></main></body></html>
