@@ -1,4 +1,6 @@
 # Video2Action · 从一段视频，到三具身体
+[横屏投影片](https://2023nirvana.github.io/video2action/progress-20261221/slides.pdf) · [交互演示](https://2023nirvana.github.io/video2action/progress-20261221/index.html)
+
 2026 年 12 月 21 日　｜　约 10 分钟，8 段
 
 ## 00:00–00:55　一个动作，三种身体
