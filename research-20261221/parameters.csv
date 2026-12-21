@@ -1,0 +1,14 @@
+﻿module,parameters
+yolo,3005843
+ViT,630912000
+transformer,39386112
+pose_shape_cam,160925
+actor,4989981
+film,967680
+human_encoder,7380768
+image,132224
+geometry,20992
+temporal,99072
+representation,16512
+sprint,132224
+GoalHead,1023176

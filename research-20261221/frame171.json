@@ -1,0 +1,317 @@
+{
+  "stream": "mpdev05_leg_motion",
+  "frame_id": 171,
+  "source_pts_s": 5.7,
+  "history": [
+    150,
+    153,
+    156,
+    159,
+    162,
+    165,
+    168,
+    171
+  ],
+  "timestamps_ms_relative_to_source_due": {
+    "source_due": 0.0,
+    "capture": 2.216855,
+    "image_received": 4.106722,
+    "detector_start": 5.808814,
+    "detector_done": 21.517267,
+    "feature_done": 62.933795,
+    "ready": 67.533781
+  },
+  "bodies": {
+    "G1": [
+      {
+        "tick": 289,
+        "first_use": true,
+        "phase": 4,
+        "alpha": 1.0,
+        "one_based_steps": [
+          5,
+          14
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 80.681353,
+          "measure": 81.154172,
+          "pd_target": 85.456564,
+          "first_physics": 85.480863,
+          "state_return": 85.914833
+        },
+        "capture_to_physics_ms": 83.264008
+      },
+      {
+        "tick": 290,
+        "first_use": false,
+        "phase": 5,
+        "alpha": 1.0,
+        "one_based_steps": [
+          6,
+          15
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 100.122781,
+          "measure": 100.327516,
+          "pd_target": 104.822354,
+          "first_physics": 104.847824,
+          "state_return": 106.148894
+        },
+        "capture_to_physics_ms": 102.630969
+      },
+      {
+        "tick": 291,
+        "first_use": false,
+        "phase": 6,
+        "alpha": 1.0,
+        "one_based_steps": [
+          7,
+          16
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 120.122456,
+          "measure": 120.40894,
+          "pd_target": 125.147152,
+          "first_physics": 125.177212,
+          "state_return": 125.609432
+        },
+        "capture_to_physics_ms": 122.960357
+      },
+      {
+        "tick": 292,
+        "first_use": false,
+        "phase": 7,
+        "alpha": 1.0,
+        "one_based_steps": [
+          8,
+          17
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 140.134352,
+          "measure": 140.471144,
+          "pd_target": 144.963122,
+          "first_physics": 144.989091,
+          "state_return": 145.688555
+        },
+        "capture_to_physics_ms": 142.772236
+      },
+      {
+        "tick": 293,
+        "first_use": false,
+        "phase": 8,
+        "alpha": 1.0,
+        "one_based_steps": [
+          9,
+          18
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 164.253774,
+          "measure": 164.672205,
+          "pd_target": 170.109381,
+          "first_physics": 170.13402,
+          "state_return": 171.001221
+        },
+        "capture_to_physics_ms": 167.917165
+      }
+    ],
+    "T2": [
+      {
+        "tick": 289,
+        "first_use": true,
+        "phase": 4,
+        "alpha": 1.0,
+        "one_based_steps": [
+          5,
+          14
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 80.681353,
+          "measure": 86.106009,
+          "pd_target": 90.543159,
+          "first_physics": 90.658556,
+          "state_return": 91.33847
+        },
+        "capture_to_physics_ms": 88.441701
+      },
+      {
+        "tick": 290,
+        "first_use": false,
+        "phase": 5,
+        "alpha": 1.0,
+        "one_based_steps": [
+          6,
+          15
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 100.122781,
+          "measure": 106.391709,
+          "pd_target": 111.59046,
+          "first_physics": 111.713488,
+          "state_return": 112.435931
+        },
+        "capture_to_physics_ms": 109.496633
+      },
+      {
+        "tick": 291,
+        "first_use": false,
+        "phase": 6,
+        "alpha": 1.0,
+        "one_based_steps": [
+          7,
+          16
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 120.122456,
+          "measure": 125.843147,
+          "pd_target": 130.555689,
+          "first_physics": 130.685686,
+          "state_return": 131.448189
+        },
+        "capture_to_physics_ms": 128.468831
+      },
+      {
+        "tick": 292,
+        "first_use": false,
+        "phase": 7,
+        "alpha": 1.0,
+        "one_based_steps": [
+          8,
+          17
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 140.134352,
+          "measure": 145.91076,
+          "pd_target": 152.661307,
+          "first_physics": 152.813624,
+          "state_return": 154.31347
+        },
+        "capture_to_physics_ms": 150.596769
+      },
+      {
+        "tick": 293,
+        "first_use": false,
+        "phase": 8,
+        "alpha": 1.0,
+        "one_based_steps": [
+          9,
+          18
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 164.253774,
+          "measure": 171.184836,
+          "pd_target": 176.222382,
+          "first_physics": 176.341619,
+          "state_return": 177.232099
+        },
+        "capture_to_physics_ms": 174.124764
+      }
+    ],
+    "X2": [
+      {
+        "tick": 289,
+        "first_use": true,
+        "phase": 4,
+        "alpha": 1.0,
+        "one_based_steps": [
+          5,
+          14
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 80.681353,
+          "measure": 91.509397,
+          "pd_target": 95.864218,
+          "first_physics": 95.890477,
+          "state_return": 97.176978
+        },
+        "capture_to_physics_ms": 93.673622
+      },
+      {
+        "tick": 290,
+        "first_use": false,
+        "phase": 5,
+        "alpha": 1.0,
+        "one_based_steps": [
+          6,
+          15
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 100.122781,
+          "measure": 112.613347,
+          "pd_target": 117.069156,
+          "first_physics": 117.092055,
+          "state_return": 118.412035
+        },
+        "capture_to_physics_ms": 114.8752
+      },
+      {
+        "tick": 291,
+        "first_use": false,
+        "phase": 6,
+        "alpha": 1.0,
+        "one_based_steps": [
+          7,
+          16
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 120.122456,
+          "measure": 131.633725,
+          "pd_target": 136.418796,
+          "first_physics": 136.444606,
+          "state_return": 137.797165
+        },
+        "capture_to_physics_ms": 134.227751
+      },
+      {
+        "tick": 292,
+        "first_use": false,
+        "phase": 7,
+        "alpha": 1.0,
+        "one_based_steps": [
+          8,
+          17
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 140.134352,
+          "measure": 154.632452,
+          "pd_target": 161.447408,
+          "first_physics": 161.477017,
+          "state_return": 163.898212
+        },
+        "capture_to_physics_ms": 159.260162
+      },
+      {
+        "tick": 293,
+        "first_use": false,
+        "phase": 8,
+        "alpha": 1.0,
+        "one_based_steps": [
+          9,
+          18
+        ],
+        "timestamps_ms_relative_to_source_due": {
+          "command_received": 73.917086,
+          "control": 164.253774,
+          "measure": 177.396725,
+          "pd_target": 181.776605,
+          "first_physics": 181.803005,
+          "state_return": 183.157844
+        },
+        "capture_to_physics_ms": 179.58615
+      }
+    ]
+  }
+}

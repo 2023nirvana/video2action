@@ -4,7 +4,7 @@
 <body>
 <nav><div class="wrap nav"><a class="logo" href="#start"><img src="mark.svg" alt="">Video2Action</a>
 <div class="links"><a href="#method">方法</a><a href="#quality">动作质量</a><a href="#live">实时性</a><a href="#gallery">演示</a><a href="#limits">瓶颈</a><a href="#month">月度进展</a></div>
-<a class="talklink" href="talk.html" target="_blank" rel="noopener">讲稿与投影 ↗</a></div></nav>
+<a class="talklink" href="../index.html">研究主页 ↗</a></div></nav>
 <main><section id="start" class="wrap hero">
 <div class="e-news"><div class="eyebrow"><span class="pip"></span>跨构型实时模仿　 /　 2026.11.20 — 12.21</div><a href="#evening">晚间更新　X2 / Q1 同屏与规模实验 ↘</a></div>
 <h1>一个动作，<em>三种身体</em></h1>
@@ -17,7 +17,7 @@
 <a href="#quality"><b>68.02<small> mm</small></b><span>三类输入 × 三个身体的平均姿态误差</span></a>
 <a href="#live"><b>112.38<small> ms</small></b><span>ROS 2 首用延迟，18 路 P95 均值</span></a>
 </div>
-<p class="caption">代表模型为 Dynamic 48k。动作评测采用开发集闭环仿真，实时性由单张 A40 运行视频回放和 MuJoCo 实测。　<a href="slides.pdf" target="_blank" rel="noopener">横屏投影片 ↗</a>　<a href="talk.html#brief" target="_blank" rel="noopener">一分钟开场与答疑 ↗</a></p>
+<p class="caption">代表模型为 Dynamic 48k。动作评测采用开发集闭环仿真，实时性由单张 A40 运行视频回放和 MuJoCo 实测。　<a href="slides.pdf" target="_blank" rel="noopener">横屏投影片 ↗</a>　</p>
 </section>
 <section id="method" class="wrap chapter">
 <div class="kicker">01　 /　 共享动作目标</div><h2>让预测器描述动作，<br class="mobile">让控制器处理身体差异</h2>
@@ -159,6 +159,6 @@
 <p id="running" class="note">北京时间 17:45，正式任务已签收 507/675，训练 95/120，更新 4,769,645/5,184,000 步。选模前置任务已完成 295/360。正式四体 0/6 组，独占 ROS 2 为 0/30 包。下面的四体分析来自独立补测，网页上方 112.38 ms 为前批 Dynamic 的实测值。</p><p><a href="#evening">查看扩大数据池与延长训练的独立对照 ↗</a></p>
 <div class="summary"><h3>从视频中提取可以共用的动作，再回到身体上验证。</h3><p>同一份五点预测可以驱动三具身体。输入与执行体同时更换后，24 选 1 的同源匹配仍有 81.7%。三体共享视觉时，Dynamic 的控制频率为 49.68 Hz。接下来最关键的实验，是让更多身体在正确的时刻起跳，并且稳定落地。</p></div>
 </section></main>
-<footer><div class="wrap"><b>Video2Action　/　研究记录</b><div class="row"><a href="talk.html">十分钟讲稿与答疑</a><a href="slides.pdf">横屏投影片</a><a href="../progress-20261220/index.html">12 月 20 日</a><a href="../progress-20261217/index.html">12 月 17 日</a><a href="../archive.html">早期研究</a><a href="https://github.com/2023nirvana/video2action">GitHub ↗</a><a href="#start">回到开头 ↑</a></div>
+<footer><div class="wrap"><b>Video2Action　/　研究记录</b><div class="row"><a href="slides.pdf">横屏投影片</a><a href="../progress-20261220/index.html">12 月 20 日</a><a href="../progress-20261217/index.html">12 月 17 日</a><a href="../archive.html">早期研究</a><a href="https://github.com/2023nirvana/video2action">GitHub ↗</a><a href="#start">回到开头 ↑</a></div>
 <p>动作素材包含 MotionPRO、LAFAN1、<a href="../progress-20261220/bench/DeepMimic-LICENSE.txt">DeepMimic</a> 及机器人仿真。身体控制沿用 SuperMimic Morph。<a href="OFL.txt">字体许可</a></p></div></footer>
 <noscript>请启用 JavaScript 以切换视频、图表和查看逐路数据。</noscript></body></html>

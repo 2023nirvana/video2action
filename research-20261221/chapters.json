@@ -1,0 +1,433 @@
+{
+  "dataset": "MotionPRO DEV · v1",
+  "model": "Dynamic 48k · seed 2",
+  "checkpoint": "9d7d78a2ab1298a7653010994bd958f51234b8b04b0ad6ba49f57d86d0dd8457",
+  "delay_ms": 100,
+  "source": "20261220_hgt_impulse/quality/final_dynamic_s2_v1/cases.csv",
+  "cases_sha256": "48ee30eada55c065bf06eba265b8da30dfca5ca4ed636bf9144e64eab0b6afc1",
+  "videos": [
+    {
+      "name": "hero",
+      "duration_s": 18,
+      "chapters": [
+        {
+          "code": "121",
+          "title": "侧点步与双臂开合",
+          "id": "mpdev12_arm_motion_v1",
+          "start_s": 0,
+          "duration_s": 18,
+          "mean": {
+            "mampjpe12_mm": 81.9171,
+            "leg_mm": 42.4382,
+            "wrist_mm": 189.6424,
+            "xy_mm": 147.8803,
+            "contact_f1": 0.9485,
+            "hand_span_r": 0.8486
+          },
+          "per_body": [
+            {
+              "body": "g1_amber",
+              "mampjpe12_mm": 75.7815,
+              "leg_mm": 41.3567,
+              "wrist_mm": 174.5228,
+              "xy_mm": 127.7037,
+              "contact_f1": 0.943,
+              "hand_span_r": 0.8719
+            },
+            {
+              "body": "t2",
+              "mampjpe12_mm": 79.2383,
+              "leg_mm": 37.0123,
+              "wrist_mm": 187.8272,
+              "xy_mm": 159.072,
+              "contact_f1": 0.9417,
+              "hand_span_r": 0.8487
+            },
+            {
+              "body": "x2",
+              "mampjpe12_mm": 90.7316,
+              "leg_mm": 48.9455,
+              "wrist_mm": 206.5773,
+              "xy_mm": 156.8652,
+              "contact_f1": 0.9608,
+              "hand_span_r": 0.8252
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "rhythm",
+      "duration_s": 72,
+      "chapters": [
+        {
+          "code": "021",
+          "title": "交替斜上伸臂",
+          "id": "mpdev02_lateral_speed_v1",
+          "start_s": 0,
+          "duration_s": 18,
+          "mean": {
+            "mampjpe12_mm": 81.1921,
+            "leg_mm": 54.0767,
+            "wrist_mm": 167.5099,
+            "xy_mm": 332.8563,
+            "contact_f1": 0.9726,
+            "hand_span_r": 0.3967
+          },
+          "per_body": [
+            {
+              "body": "g1_amber",
+              "mampjpe12_mm": 76.9658,
+              "leg_mm": 52.2555,
+              "wrist_mm": 159.5583,
+              "xy_mm": 328.65,
+              "contact_f1": 0.9712,
+              "hand_span_r": 0.4089
+            },
+            {
+              "body": "t2",
+              "mampjpe12_mm": 82.8053,
+              "leg_mm": 55.6933,
+              "wrist_mm": 168.1605,
+              "xy_mm": 353.0538,
+              "contact_f1": 0.9671,
+              "hand_span_r": 0.4878
+            },
+            {
+              "body": "x2",
+              "mampjpe12_mm": 83.8052,
+              "leg_mm": 54.2814,
+              "wrist_mm": 174.811,
+              "xy_mm": 316.8652,
+              "contact_f1": 0.9796,
+              "hand_span_r": 0.2935
+            }
+          ]
+        },
+        {
+          "code": "061",
+          "title": "胸前手势与重心转移",
+          "id": "mpdev06_arm_motion_v1",
+          "start_s": 18,
+          "duration_s": 18,
+          "mean": {
+            "mampjpe12_mm": 69.5463,
+            "leg_mm": 54.849,
+            "wrist_mm": 116.9986,
+            "xy_mm": 123.3821,
+            "contact_f1": 0.9881,
+            "hand_span_r": 0.7515
+          },
+          "per_body": [
+            {
+              "body": "g1_amber",
+              "mampjpe12_mm": 55.2318,
+              "leg_mm": 48.4998,
+              "wrist_mm": 84.9267,
+              "xy_mm": 150.3555,
+              "contact_f1": 0.9872,
+              "hand_span_r": 0.7466
+            },
+            {
+              "body": "t2",
+              "mampjpe12_mm": 73.4594,
+              "leg_mm": 54.2803,
+              "wrist_mm": 136.4456,
+              "xy_mm": 149.6118,
+              "contact_f1": 0.9826,
+              "hand_span_r": 0.7384
+            },
+            {
+              "body": "x2",
+              "mampjpe12_mm": 79.9478,
+              "leg_mm": 61.7669,
+              "wrist_mm": 129.6236,
+              "xy_mm": 70.1791,
+              "contact_f1": 0.9944,
+              "hand_span_r": 0.7696
+            }
+          ]
+        },
+        {
+          "code": "081",
+          "title": "双臂开合与横移",
+          "id": "mpdev08_lateral_speed_v1",
+          "start_s": 36,
+          "duration_s": 18,
+          "mean": {
+            "mampjpe12_mm": 82.7647,
+            "leg_mm": 62.6449,
+            "wrist_mm": 132.573,
+            "xy_mm": 430.604,
+            "contact_f1": 0.8917,
+            "hand_span_r": 0.8931
+          },
+          "per_body": [
+            {
+              "body": "g1_amber",
+              "mampjpe12_mm": 76.3477,
+              "leg_mm": 61.61,
+              "wrist_mm": 115.7901,
+              "xy_mm": 336.1851,
+              "contact_f1": 0.8881,
+              "hand_span_r": 0.9032
+            },
+            {
+              "body": "t2",
+              "mampjpe12_mm": 88.3917,
+              "leg_mm": 64.7512,
+              "wrist_mm": 154.3334,
+              "xy_mm": 497.9785,
+              "contact_f1": 0.8979,
+              "hand_span_r": 0.8879
+            },
+            {
+              "body": "x2",
+              "mampjpe12_mm": 83.5548,
+              "leg_mm": 61.5734,
+              "wrist_mm": 127.5956,
+              "xy_mm": 457.6484,
+              "contact_f1": 0.8891,
+              "hand_span_r": 0.8882
+            }
+          ]
+        },
+        {
+          "code": "031",
+          "title": "侧身换步",
+          "id": "mpdev03_turning_v1",
+          "start_s": 54,
+          "duration_s": 18,
+          "mean": {
+            "mampjpe12_mm": 84.6849,
+            "leg_mm": 70.6835,
+            "wrist_mm": 136.8853,
+            "xy_mm": 725.5198,
+            "contact_f1": 0.8148,
+            "hand_span_r": 0.5552
+          },
+          "per_body": [
+            {
+              "body": "g1_amber",
+              "mampjpe12_mm": 74.1484,
+              "leg_mm": 67.0383,
+              "wrist_mm": 108.4381,
+              "xy_mm": 907.5325,
+              "contact_f1": 0.8227,
+              "hand_span_r": 0.5013
+            },
+            {
+              "body": "t2",
+              "mampjpe12_mm": 84.2027,
+              "leg_mm": 64.9669,
+              "wrist_mm": 151.7432,
+              "xy_mm": 685.265,
+              "contact_f1": 0.8132,
+              "hand_span_r": 0.4884
+            },
+            {
+              "body": "x2",
+              "mampjpe12_mm": 95.7037,
+              "leg_mm": 80.0454,
+              "wrist_mm": 150.4746,
+              "xy_mm": 583.7618,
+              "contact_f1": 0.8086,
+              "hand_span_r": 0.676
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "balance",
+      "duration_s": 72,
+      "chapters": [
+        {
+          "code": "091",
+          "title": "行走转身",
+          "id": "mpdev09_turning_v1",
+          "start_s": 0,
+          "duration_s": 18,
+          "mean": {
+            "mampjpe12_mm": 80.0917,
+            "leg_mm": 65.9803,
+            "wrist_mm": 121.4493,
+            "xy_mm": 287.9534,
+            "contact_f1": 0.8078,
+            "hand_span_r": 0.4543
+          },
+          "per_body": [
+            {
+              "body": "g1_amber",
+              "mampjpe12_mm": 70.2855,
+              "leg_mm": 65.7934,
+              "wrist_mm": 98.0906,
+              "xy_mm": 339.1978,
+              "contact_f1": 0.8276,
+              "hand_span_r": 0.4429
+            },
+            {
+              "body": "t2",
+              "mampjpe12_mm": 74.3085,
+              "leg_mm": 55.8373,
+              "wrist_mm": 110.8915,
+              "xy_mm": 289.8531,
+              "contact_f1": 0.8122,
+              "hand_span_r": 0.4562
+            },
+            {
+              "body": "x2",
+              "mampjpe12_mm": 95.6811,
+              "leg_mm": 76.3103,
+              "wrist_mm": 155.3658,
+              "xy_mm": 234.8094,
+              "contact_f1": 0.7835,
+              "hand_span_r": 0.4639
+            }
+          ]
+        },
+        {
+          "code": "041",
+          "title": "下蹲触地",
+          "id": "mpdev04_height_change_v1",
+          "start_s": 18,
+          "duration_s": 18,
+          "mean": {
+            "mampjpe12_mm": 110.6005,
+            "leg_mm": 90.2325,
+            "wrist_mm": 154.9409,
+            "xy_mm": 120.1113,
+            "contact_f1": 0.985,
+            "hand_span_r": 0.4438
+          },
+          "per_body": [
+            {
+              "body": "g1_amber",
+              "mampjpe12_mm": 93.9547,
+              "leg_mm": 79.1124,
+              "wrist_mm": 128.7625,
+              "xy_mm": 182.3206,
+              "contact_f1": 0.9871,
+              "hand_span_r": 0.5218
+            },
+            {
+              "body": "t2",
+              "mampjpe12_mm": 114.101,
+              "leg_mm": 86.6372,
+              "wrist_mm": 169.7026,
+              "xy_mm": 94.1897,
+              "contact_f1": 0.9829,
+              "hand_span_r": 0.4345
+            },
+            {
+              "body": "x2",
+              "mampjpe12_mm": 123.7457,
+              "leg_mm": 104.9479,
+              "wrist_mm": 166.3577,
+              "xy_mm": 83.8236,
+              "contact_f1": 0.985,
+              "hand_span_r": 0.3753
+            }
+          ]
+        },
+        {
+          "code": "101",
+          "title": "深蹲起身",
+          "id": "mpdev10_height_change_v1",
+          "start_s": 36,
+          "duration_s": 18,
+          "mean": {
+            "mampjpe12_mm": 97.0408,
+            "leg_mm": 81.8033,
+            "wrist_mm": 134.8478,
+            "xy_mm": 44.3353,
+            "contact_f1": 0.9782,
+            "hand_span_r": 0.4503
+          },
+          "per_body": [
+            {
+              "body": "g1_amber",
+              "mampjpe12_mm": 79.701,
+              "leg_mm": 73.1087,
+              "wrist_mm": 100.5251,
+              "xy_mm": 47.1807,
+              "contact_f1": 0.9798,
+              "hand_span_r": 0.3731
+            },
+            {
+              "body": "t2",
+              "mampjpe12_mm": 101.9459,
+              "leg_mm": 79.2456,
+              "wrist_mm": 159.762,
+              "xy_mm": 46.4559,
+              "contact_f1": 0.9768,
+              "hand_span_r": 0.5124
+            },
+            {
+              "body": "x2",
+              "mampjpe12_mm": 109.4756,
+              "leg_mm": 93.0558,
+              "wrist_mm": 144.2561,
+              "xy_mm": 39.3692,
+              "contact_f1": 0.978,
+              "hand_span_r": 0.4653
+            }
+          ]
+        },
+        {
+          "code": "051",
+          "title": "开合跳",
+          "id": "mpdev05_leg_motion_v1",
+          "start_s": 54,
+          "duration_s": 18,
+          "mean": {
+            "mampjpe12_mm": 76.7397,
+            "leg_mm": 67.5055,
+            "wrist_mm": 140.5686,
+            "xy_mm": 249.4976,
+            "contact_f1": 0.6817,
+            "hand_span_r": 0.8137
+          },
+          "per_body": [
+            {
+              "body": "g1_amber",
+              "mampjpe12_mm": 73.1499,
+              "leg_mm": 67.5705,
+              "wrist_mm": 129.9933,
+              "xy_mm": 235.3469,
+              "contact_f1": 0.6748,
+              "hand_span_r": 0.8147,
+              "src": 20,
+              "hits": 0,
+              "air": 0
+            },
+            {
+              "body": "t2",
+              "mampjpe12_mm": 73.3152,
+              "leg_mm": 61.8648,
+              "wrist_mm": 139.6593,
+              "xy_mm": 251.3843,
+              "contact_f1": 0.6866,
+              "hand_span_r": 0.8322,
+              "src": 20,
+              "hits": 4,
+              "air": 5
+            },
+            {
+              "body": "x2",
+              "mampjpe12_mm": 83.7539,
+              "leg_mm": 73.0812,
+              "wrist_mm": 152.0534,
+              "xy_mm": 261.7615,
+              "contact_f1": 0.6837,
+              "hand_span_r": 0.794,
+              "src": 20,
+              "hits": 0,
+              "air": 0
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

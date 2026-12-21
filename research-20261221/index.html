@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video2Action ｜ 一路 RGB，多构型实时模仿</title>
+<meta name="description" content="从人和机器人的单目视频到共享五点目标。对照 Dynamic 48k 的模型结构、跨构型实测、多视角开发集与 ROS 2 控制时延。">
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="paper.css">
+<script defer src="measure.js"></script><script defer src="ui.js"></script></head>
+<body><header><nav><a class="brand" href="#top"><svg width="30" height="26" viewBox="0 0 30 26" aria-hidden="true"><path fill="currentColor" d="M0 2h6l7 14L20 2h6L13 26z"/><path fill="#10ae84" d="m19 23 8-16 3 6-5 10z"/></svg>Video2Action</a>
+<div class="nav"><a href="#pipeline">Pipeline</a><a href="#br">与 BR 对照</a><a href="#transfer">跨构型</a><a href="#chunk">Chunk</a><a href="#latency">Latency</a><a href="#results">动作质量</a><a href="#demos">长片</a><a href="#archive">记录</a></div></nav><div id="read"></div></header>
+<main id="top"><article class="cover">
+<div class="mark">HUMANOID IMITATION <span>2026.12.21</span></div>
+<h1>一路 RGB，<em>多构型实时模仿</em></h1>
+<p class="lead">从真人、G1 或 T2 的单目视频预测一段共享运动目标。让不同机器人读同一份预测，根据自己的身体状态决定下一步怎么动。</p>
+<div id="player" class="player">
+<div class="labels"><b>真人<small>RGB 输入</small></b><b>G1<small>29 关节</small></b><b>T2<small>31 关节</small></b><b>X2 Ultra<small>31 关节</small></b></div>
+<video id="movie" muted playsinline loop controls preload="metadata" poster="hero.jpg" data-video="hero" aria-label="MotionPRO 真人示范及 G1、T2、X2 同步执行"></video>
+<div class="playline"><div><b id="scene">侧点步与双臂开合</b> <span id="take">DEV 12 · 18 秒连续</span></div><div class="group" id="switch"><button data-film="0" aria-pressed="true">侧点步 0′18″</button><button data-film="1">上肢与换步 1′12″</button><button data-film="2">转身与下蹲 1′12″</button></div></div>
+<div id="chapters"></div>
+</div>
+<div class="figcap"><span><strong>图 1</strong>　MotionPRO 开发集 · 正面机位 · Dynamic 48k，种子 2 · MuJoCo 原速回放。视觉以 10 Hz 读缩小帧，固定延迟 100 ms。镜头随基座平移。</span><a href="hero.mp4" id="direct">打开视频 ↗</a></div>
+<div class="under"><p id="observation">看双臂打开时的节拍和支撑侧的变化。X2 能跟上手臂开合，手腕位置仍有偏差。</p><div id="pose" aria-label="当前章节各体十二点误差"></div></div>
+<details class="plain"><summary>本段指标如何计算？两条长片能说明什么？</summary><p>每段用同一时钟比较 1 秒后的双侧髋、膝、踝、肩、肘、腕。双方骨长归一到 G1，以髋中点为原点，保留朝向，不平移时间。表中数字为逐点欧氏距离的均值。每章左上或最左为同一原片。每章独立初始化运行 18 秒，共 900 个控制拍，取隔帧以 25 fps 呈现。两条 72 秒长片各拼接四章，可比较动作覆盖，连续稳定性只观察到每章末尾。</p><a href="metrics.csv">逐身体指标 CSV</a>　<a href="chapters.json">分章和检查点</a>　<a href="#demos">更多长片与连续运行</a></details>
+<div class="claims" aria-label="核心结果"><a href="#transfer"><strong>81.71%</strong>同时更换输入与执行体的动作检索率 ↘</a><a href="#results"><strong>68.02 mm</strong>扩展集闭环 14 点误差 ↘</a><a href="#latency"><strong>112.38 ms</strong>ROS 2 仿真首用 P95 均值 ↘</a></div></article>
+<section id="pipeline"><div class="mark">01 / PIPELINE <span>DYNAMIC 48K · COLDEMB_BASE</span></div>
+<h2>在哪一步决定由哪台机器人执行？</h2>
+<p class="lead">预测器只看示范视频。它先估计骨盆、双踝和双腕在未来 480 ms 内怎样运动。到控制阶段，Morph 才读入执行机器人的形态和本体状态。</p>
+<div class="tools"><strong>图 2　从单路 RGB 到关节反馈</strong><div><button id="zoom">放大查看</button> <a href="pipeline.svg" download>SVG ↓</a> <a href="pipeline.pdf">矢量 PDF ↗</a></div></div>
+<figure class="plate"><img src="pipeline.svg" width="1480" height="884" alt="三个输入域任选一路，冻结的检测器和 HMR2 经双支投影、因果 GRU 与 Emb3、GoalHead 输出五点与根方向，再由冻结 Morph、PD 及机器人反馈闭环执行。"></figure>
+<div class="figcap"><span>沿箭头读 A → B。蓝灰色模块在训练时冻结，绿色为本项目训练的部分。C 的监督只用于训练。部署时整条链路冻结。图中三种输入取自同一动作的三种示范，右侧示例取自真人输入。</span><a href="#transfer">构型边界 ↓</a></div>
+<dialog id="modal"><form method="dialog"><button>关闭 ×</button></form><div><img src="pipeline.svg" alt="放大的模型结构图"></div></dialog>
+<div class="tri">
+<div><b>共享了哪些模块</b><p>视觉端产生 128 维动作表示，所有执行体接收同一份五点预测。换身体无须重跑视觉。预测器不接收执行体 ID，仍可能从画面识别示范者。</p></div>
+<div><b>可以怎样验证</b><p>保持动作和身体不变，换真人、G1、T2 输入。再固定输入，换执行体。还可以在五点接口换入真值，分辨误差是在预测前还是执行时出现。</p></div>
+<div><b>代价在哪里</b><p>五点接口不指定膝盖、足尖和躯干的完整运动，也没有直接下发支撑力。即便骨盆高度跟上，控制器仍需自行产生蹬伸与腾空。</p></div></div>
+<h3>为何以 Dynamic 48k 讲解主线</h3>
+<p>在有完整动作与 ROS 2 记录的三版模型中，Dynamic 的扩展集姿态和朝向误差最低，两条开合跳的执行幅度最大。Balanced 的水平轨迹和首用 P95 更好。两版都存在个别动作或指标回退，项目继续用 Events 24k 作为冻结参照。下表的结构、参数和时序统一对应 Dynamic。</p>
+<h3>从像素到力矩，逐层看设计取舍</h3>
+<div class="scroller"><table class="modules"><thead><tr><th>阶段 / 参数量</th><th>实际前向路径</th><th>为什么这样设计，哪里可能损失信息</th></tr></thead><tbody>
+<tr><th>01　跟踪<br>YOLOv8n<small>3,005,843 · 冻结</small></th><td>单类检测阈值 0.5，首帧取最大框，后续用 IoU 匹配。新旧框按 65% 与 35% 混合，失检沿用旧框。框扩大 1.2 倍后裁到 256²。</td><td>把真人与机器人交给同一裁切器。平滑可减小框抖动，快速抬腿时也可能使框滞后。微调检测器用 856 帧，真人 256，G1、T2 各 300。</td></tr>
+<tr><th>02　图像特征<br>HMR2<small>670,459,037 · 冻结</small></th><td>左右各去 32 列。ViT 以 16×16 分块得到 16×12 个 1,280 维 token，32 层、16 头、FFN 5,120。6 层单查询 Transformer 输出 1,024 维，另读出姿态、体型和弱相机。</td><td>复用单帧人体先验，保留外观与几何两种信息。几何也来自单目 RGB，有深度与尺度歧义。沿用 GVHMR 工具库的裁切与特征提取，线上没有运行其全局运动恢复。</td></tr>
+<tr class="trained"><th>03　双支投影<small>153,216 · 训练</small></th><td>视觉 1,030 = 图像 1,024 + 框中心和尺度 3 + 速度 3。几何 161 = 姿态 144 + 体型 10 + 弱相机 3 + 时间间隔、保留位、置信度与记录标记。各自 Linear → LN → GELU → 128，再相加。</td><td>框运动补回裁切丢掉的画面位移。显式区分低置信度和缺少记录。先按训练统计量标准化一次，两支在相同宽度下融合。</td></tr>
+<tr class="trained"><th>04　因果时序<br>GRU + Emb3<small>247,808 · 训练</small></th><td>最近 8 个观测重算单层单向 GRU，宽度 128。末三帧输入拼成 384 维，LN → 256 → SiLU → 128，加到末状态，线性读出 zₜ。</td><td>八帧保留约 700 ms 上下文。残差让最近 200 ms 的变化直接影响输出，便于表示起跳前的短时变化。独立收益仍需固定其他条件消融。</td></tr>
+<tr class="trained"><th>05　预测头<br>GoalHead<small>1,023,176 · 训练</small></th><td>拼接 zₜ 和首观测 z₀。256 → 512 → 512 → 1,224。首层后 LN + SiLU，第二层后 SiLU。拆成五点 1,080 个数和根旋转 144 个数。</td><td>首观测提供相对方向参照，开头遮挡会影响后续预测。提前预测使控制器能按帧龄跳过旧目标，远端预测受未来动作不确定性影响。</td></tr>
+<tr><th>06　目标编码<br>Morph v0.1<small>7,380,768 · 冻结</small></th><td>10×24×9 位姿、24 位点掩码、10 位时间掩码、10×6 相对朝向。2,254 → 2,048 → 1,024 → 512 → 256 → 32，隐层 ELU，末端 tanh。</td><td>用掩码告诉策略哪些部位有效。相对朝向由当前躯干逆旋转乘目标根旋转得到。短窗内可感知速度，绝对水平漂移难以直接回传。</td></tr>
+<tr><th>07　条件策略<br>FiLM + MLP<small>5,957,661 · 冻结</small></th><td>目标 32 + 本体历史 930 + 形态 125。1,087 → 2,048 → 1,024 → 512 → 256 → 29。形态向量为四层生成缩放和偏移，激活为 ELU。</td><td>同一策略适配不同增益、力矩上限和肢体尺度。每个历史状态含 29 维关节相对角、29 维角速度、机身角速度与重力各 3 维、上次动作 29 维。</td></tr>
+<tr><th>08　反馈控制<small>50 Hz / 200 Hz</small></th><td>29 维动作经默认角、动作尺度与关节表映到各机。每拍更新目标角，仿真执行四个 5 ms 物理子步。下一拍读取各机新状态。</td><td>用同一份运动意图保留逐机反馈。增益、关节布局与可用力矩会改变动作幅度。125 维含 29×4 个动作尺度、刚度、阻尼、力矩上限和 9 个长度与质量特征。</td></tr>
+</tbody></table></div>
+<div class="metricline"><div>项目训练的 HGT<b>1,424,200</b></div><div>冻结的 Morph<b>13,338,429</b></div><div>全链路参数<b>688,227,509</b></div><div>FP32 权重体积<b>2.56 GiB</b></div></div>
+<p class="note">按真实前向路径去重，排除 132,703 个未调用的历史头参数。体积只计权重，激活、进程副本和缓存另计。<a href="parameters.csv">逐模块参数表 ↓</a></p>
+<details><summary>训练配方、样本比例与损失</summary><p>Dynamic 从头学习绿色部分。每个种子做 48,000 次 AdamW 更新，初始学习率 0.0002，余弦调度，权重衰减 0.00001。主批量 1,024，真人、G1、T2 的采样比为 2∶1∶1。单种子主批共 49,152,000 次有放回抽样，包含增广视角和重复窗口。独立视频数远低于这个数。</p><p>训练时用未来五点及根方向监督预测，在有严格配对的批次加对应约束，事件和动态项强调接触与运动变化。视觉权重与 Morph 固定。独立训练的 PGPE 残差没有参与本页的主线前向。</p></details>
+</section>
+<section id="br"><div class="mark">02 / BEYONDRETARGET <span>方法对照</span></div>
+<h2>从视觉表征到动作，三条路线在哪里分开？</h2>
+<p class="lead">BeyondRetarget 已经在不同机器人之间共享运动表征。我们的研究问题更具体。能否让真人和机器人视频共用一个预测器，连预测头也共享，再把身体差异交给反馈控制？</p>
+<div class="lines">
+<div><b>BeyondRetarget</b><span>单目图像特征</span><i>→</i><span>TCAM 共享时序</span><i>→</i><span class="special">逐机关节与根朝向头</span><i>→</i><span>接触修正与运动跟踪</span></div>
+<div><b>BR Plus</b><span>视频或 SMPL</span><i>→</i><span>视频用 TRAM / VIMO</span><i>→</i><span class="special">分体头与共享静态头</span><i>→</i><span>全局轨迹与重投影</span></div>
+<div><b>Video2Action</b><span>三类 RGB 任选一类</span><i>→</i><span>双支 GRU + Emb3</span><i>→</i><span>共用五点 + 根朝向</span><i>→</i><span class="special">身体条件策略与 PD</span></div></div>
+<div class="figcap"><span>图 3　有色格标示目标机器人的信息在哪里进入。Plus 第二格仅描述视频路线。BR 论文的执行评测使用 SONIC。</span></div>
+<div class="scroller"><table class="compare"><thead><tr><th>问题</th><th>BeyondRetarget</th><th>BeyondRetarget Plus</th><th>Video2Action · Dynamic</th></tr></thead><tbody>
+<tr><th>输入和视角</th><td>单目 RGB，冻结视觉编码器与时序聚合。</td><td>加入移动相机和全局轨迹，另有直接从 SMPL 输入的路线。</td><td>目前聚焦外置固定相机。三类示范共用裁切器与 HMR2。</td></tr>
+<tr><th>换一台机器人</th><td>复用编码器、TCAM 和根平移分支，配置运动学与形态尺度，训练相应关节和根朝向分支。</td><td>公开八体检查点含冻结 TRAM/VIMO、八个机器人头和共享静态头。</td><td>视觉预测保持一致。通过关节映射、形态向量与本体反馈换身体。超出控制器预训练范围时需另验。</td></tr>
+<tr><th>路径与接触</th><td>结合形态对齐、时间约束、足压监督和接触感知 IK，生成机器人轨迹。</td><td>保留原生根运动，视频处理加入重投影等后处理。</td><td>预测短期相对位移和朝向，在相邻目标段之间衔接。接触由策略和物理仿真产生，易累积路径漂移。</td></tr>
+<tr><th>项目实际复用</th><td>同属 HMR2 特征路线。尚未逐像素验证两边裁切和权重相同。</td><td>用作者评分工具评测了七个本地 G1 版本，共 336 条。</td><td>当前未调用 BR 的 TCAM、分体头、接触 IK 或 Plus 运动网络。执行器为上游 MorphMimic v0.1。</td></tr>
+</tbody></table></div>
+<div class="split"><div><h3>为什么没直接接 BR 的 decoder？</h3><p>BR 的头依赖 TCAM 表征和指定机器人的运动学，输出含机器人关节。这里的 128 维表示对应未来五点目标。直接替换会同时改变输入分布、监督、输出和下游接口。公平的对照要重训适配层，固定相同视频、延迟和执行器。</p><p>本项目部署时省去了对当前视频显式求取整段目标机器人重定向轨迹的步骤。Morph 的预训练和部分机器人示范仍使用过重定向数据。</p></div>
+<div><h3>为什么把接触单列研究？</h3><p>BR 论文表 3 中，加入接触细化后，根轨迹误差从 91.33 降至 80.74 mm，滑步从 4.51 降至 1.71 mm/帧。姿态误差从 25.73 变为 26.36 mm。三项变化方向不同，单看姿态会漏掉脚底与路径的收益。</p><p>本项目的目标编码测试也提示了一个局限。把十步站姿目标整体平移 1 m，编码前几何输入最大变化约 1.1 × 10⁻¹⁶。改为每步多走 1 cm，变化达到 0.09 m。策略保留局部速度线索，长期纠漂还缺位置反馈。</p></div></div>
+<p class="refs">方法依据　<a href="https://arxiv.org/html/2609.29850v1">BR 论文 §3–4</a>　<a href="https://github.com/bear-ty/BeyondRetarget">BR 实现</a>　<a href="https://bear-ty.github.io/BR_plus_web/">Plus 方法</a>　<a href="https://github.com/bear-ty/BeyondRetarget_plus">Plus 代码与权重</a>　<a href="https://github.com/lzyang2000/morphmimic">MorphMimic 控制器</a></p>
+<details><summary>图的演变　从早期 GVHMR 与 SONIC 到共享五点目标</summary>
+<div class="split"><div><a href="../figures/week-20261113/unified-pipeline.png"><img loading="lazy" class="old" alt="11 月 13 日双路共用 GVHMR 与 SONIC 接口旧图" src="../figures/week-20261113/unified-pipeline.png"></a></div><div>
+<h4>11 月 13 日 · 双输入共享感知</h4><p>左图为早期记录。真人和机器人分别裁切后进入 GVHMR，再将 145 维运动特征映到 SONIC 的 64 维命令，最后由 G1 执行。<a href="../documents/pipeline-reasoning.md">原始设计依据</a></p>
+<h4><a href="../archive.html#pipeline">11 月 20 日 · 分路感知，命令端汇合 ↗</a></h4><p>旧站图 1 采用真人 GVHMR、机器人 VideoMAE + LoRA，汇入共享命令头与 FSQ。图中也画出了机器人状态和独立训练监督。</p>
+<h4><a href="../progress-20261217/index.html#pipeline">12 月 17 日 · 从命令转向运动目标 ↗</a></h4><p>用可检查的五点姿态段连接预测器和控制器。预测与执行之间可以插入真值对照，执行体扩展到 G1、T2、X2。</p>
+<h4>12 月 20–21 日 · 从接口到实测时钟</h4><p><a href="../progress-20261220/index.html#live">分段计时</a>和<a href="../progress-20261221/index.html#method">旧版选窗图</a>分别记录了耗时与控制规则。下文把它们对齐到真实的同一帧。</p></div></div></details>
+</section>
+<section id="transfer"><div class="mark">03 / TRANSFER <span>ZERO-SHOT 的适用范围</span></div>
+<h2>哪些机器人提供示范，哪些只负责执行？</h2>
+<p class="lead">HGT 的训练视频来自真人、G1 和 T2。X2 只在示范图像训练域留出。Q1 等四种身体在 Morph 原始预训练名单外，需逐项区分冻结迁移、模板校准和策略微调。</p>
+<div class="scroller"><table class="bodies"><thead><tr><th>构型</th><th>训练 RGB</th><th>Morph 预训练</th><th>本项目中的角色</th><th>可以支持的结论</th></tr></thead><tbody>
+<tr><th>真人</th><td class="yes">有 · 50%</td><td>人体目标接口</td><td>示范与监督</td><td>输入域</td></tr>
+<tr><th>G1 Amber</th><td class="yes">有 · 25%</td><td class="yes">有</td><td>29 关节，原生执行及选模</td><td>训练域内</td></tr>
+<tr><th>Booster T2</th><td class="yes">有 · 25%</td><td class="yes">有</td><td>31 关节，原生执行及选模</td><td>训练域内</td></tr>
+<tr class="focus"><th>AgiBot X2 Ultra</th><td>无</td><td class="yes">有</td><td>31 关节，参与开发集选模，另有残差实验</td><td>已知执行体，视觉示范域留出</td></tr>
+<tr><th>QYRO Q1 V3</th><td>无</td><td>名单外</td><td>22 关节，四体对照用 G1 模板。66/125 维超界</td><td>冻结模板迁移，另有校准与残差训练</td></tr>
+<tr><th>K1</th><td>无</td><td>名单外</td><td>历史六体 · 最近模板 G1，55 维超界</td><td rowspan="3">直接描述、最近模板和经校准的结果需分开解读。每体校准另含 42 次候选和 18 次检查。</td></tr>
+<tr><th>PM01</th><td>无</td><td>名单外</td><td>历史六体 · 最近模板 T2，48 维超界</td></tr>
+<tr><th>天工</th><td>无</td><td>名单外</td><td>历史六体 · 最近模板 T2，58 维超界</td></tr>
+</tbody></table></div>
+<p class="note">表中比例为单种子主批抽样占比。超界指形态描述超过原生三体的参数范围。三体、四体、六体来自不同批次。<a href="../progress-20261217/six.html">历史六体实验 ↗</a></p>
+<div class="callout"><b>目前没有一种构型具备全系统严格 zero-shot 的盲测证据。</b> 若预先固定身体描述和映射，冻结策略直接执行，可称为“对预训练名单外构型免再训练迁移”。一旦用该身体反馈选尺度、挑检查点或训练残差，结果应归入适配。严格盲测需在选模和校准前封存新构型。</div>
+<h3>固定一个动作，交换输入域和执行体</h3>
+<div class="split"><div><div id="measure" class="group"><button aria-pressed="true" data-m="pose14_mm">14 点 mm ↓</button><button data-m="xy_mm">水平 mm ↓</button><button data-m="heading_deg">偏航 ° ↓</button><button data-m="contact_f1">触地 F1 ↑</button></div>
+<div id="matrix"></div><p class="note">行是输入，列是执行体。Dynamic 每格 24 个动作 × 3 个种子，全部 648 路完成。颜色越深，该指标表现越好。<a href="../progress-20261221/data/expanded.csv">原表 ↓</a></p></div>
+<div><h4>从执行结果还能认出原来的动作吗？</h4><div class="bars"><label>只换执行体</label><b style="--w:100%">100.00%</b><label>只换 RGB 域</label><b style="--w:86.34%">86.34%</b><label>同时换两者</label><b style="--w:81.71%">81.71%</b></div>
+<p>将执行轨迹按 G1 骨长归一，在 32 个相对时刻计算 12 点距离。从 24 段候选里检索同一动作。同时换两者时，Dynamic 找对 2,118 / 2,592 次，Events 为 2,062 次。交换输入域比交换执行体损失更大。</p><p class="note">封闭集、有方向的重复查询，偶然命中率为 4.17%。这些数据只能说明执行结果保留了动作身份。<a href="../progress-20261221/index.html#identity">检索控制实验 ↗</a></p></div></div>
+</section>
+<section id="chunk"><div class="mark">04 / ACTION CHUNK <span>逐帧追踪 · ROS 2</span></div>
+<h2>一帧视频，怎样用在五个控制拍上？</h2>
+<p class="lead">开合跳 05 的第 171 帧出现在 5.70 秒。选它做时间零点，向左看已观测的图像，向右看模型预测的目标。下方五个拍次可重放当天的取窗过程。</p>
+<div class="trace">
+<h4>A　输入历史 <small>30 fps 原片 → 10 Hz 视觉，帧号从 0 起</small></h4>
+<img width="1920" height="136" class="filmstrip" alt="开合跳原始 30 fps 视频的第 150 至 171 帧，每隔 3 帧取 1 帧。" src="history.jpg">
+<div class="frameids"><span>150</span><span>153</span><span>156</span><span>159</span><span>162</span><span>165</span><span>168</span><b>171</b></div>
+<div class="axis"><span>−700 ms</span><span>8 × 1,191 维观测</span><b>0 ms</b></div>
+<h4>B　未来目标 <small>每格 20 ms，数字为预测点序号</small></h4>
+<div class="group" id="ticks"></div>
+<div id="strip"></div><div class="axis"><span>+20 ms</span><span>+240 ms</span><span>+480 ms</span></div>
+<div class="legend"><span>已跳过</span><span>本拍使用</span><span>剩余预览</span></div>
+<label class="slide">手动改变帧龄 <input id="age" type="range" min="0" max="320" value="81" step="1"><output id="ageval" for="age"></output></label>
+<div class="readout" id="decision" aria-live="polite"></div>
+<h4>C　控制与物理 <small>读同一份十步目标，每台机器人重新计算一次动作</small></h4><div id="tickdata"></div>
+</div>
+<div class="figcap"><span>图 4　时间零点为第 171 帧的预定播放时刻。点击拍次使用真实时间戳，拖动滑块只演示选窗公式。满窗需 8 帧，启动时用最早可用观测左填。</span><a href="frame171.json">逐拍日志 ↓</a></div>
+<h3>一个 chunk 到底包含什么？</h3>
+<div class="tri count"><div><small>01　预测张量</small><b>1,224 个数</b><p>先排 24 × 5 × 9。每个点含 xyz 和 6D 旋转。再排 24 × 6 个根旋转。每个时刻共 51 个数，覆盖图像后 +20 至 +480 ms。</p></div>
+<div><small>02　ROS 2 消息</small><b>4,032 个数 + 元数据</b><p>6D 旋转正交化后转为四元数。每步 24 个槽，每槽 xyz + wxyz 共 7 维，整包为 24 × 168。有效槽 0、7、8、20、21，其余 19 个填站姿并遮蔽。</p></div>
+<div><small>03　每次决策</small><b>看 10 步，发 1 次</b><p>按帧龄跳过 p = ⌊帧龄 / 20 ms⌋ 个点，再取连续 10 步。100 ms 时用第 6–15 点。新包到达就换包，每一拍仍用最新身体状态重算。</p></div></div>
+<details><summary>坐标衔接、过期与启动</summary><p>标签先把原片段的初始朝向归零。五点以预测窗第一步骨盆的水平位置和偏航建立局部坐标，保留绝对高度。单列根旋转在轨迹系表达，解码换轴后覆盖局部骨盆旋转。水平位置接续上一包相同时刻的预测。进入 Morph 时，再以十步窗的首步骨盆 XY 为原点。</p><p>p 可取 0 至 14。帧龄达到 300 ms 就凑不满十步，转回站姿。启动的前 0.5 秒从站姿混入预测，位置线性插值、旋转用 SLERP。1,058 份计划中，753 份用了 5 拍，163 份用了 4 拍，132 份用了 6 拍，8 份用了 3 拍，两条流末包分别用了 1 和 11 拍。</p></details>
+</section>
+<section id="latency"><div class="mark">05 / LATENCY <span>A40 · ROS 2 · MUJOCO</span></div>
+<h2>从读完图像到第一步物理仿真</h2>
+<p class="lead">Dynamic 48k 在单张 A40 上共享一路视觉，三台仿真机器人依次执行。首用时延从图像读完并缩放后开始，到该预测首次进入每台机器人的物理步为止。相机曝光和电机响应留给真机测量。</p>
+<div class="metricline"><div>首用 P50<b>95.21 ms</b></div><div>首用 P95<b>112.38 ms</b></div><div>预测就绪频率<b>10.03 Hz</b></div><div>单体控制频率<b>49.68 Hz</b></div></div>
+<h3>输入、推理和控制分别按什么频率运行？</h3>
+<ol class="flow">
+<li><b>读帧 · 30 / 50 fps</b>按视频时间戳实时回放。4 条真人流为 30 fps，2 条机器人流为 50 fps。OpenCV 读帧，宽度超过 640 时等比缩小。预定时刻到读完的均值分别为 2.40、0.69 ms，包含调度等待。</li>
+<li><b>传图 · 每帧发布</b>同机 Unix 桥连接 ROS 2。用 sensor_msgs/Image 发送 BGR8。BEST_EFFORT、KEEP_LAST(1)。3,804 张图像全部收到，应用单槽覆盖 795 张旧图。</li>
+<li><b>更新目标 · 约 10 Hz</b>按 ⌊帧号 × 10 / fps⌋ 分桶，取每桶首个可用新帧。实测每 3 或 5 帧选一张。检测、HMR2 与 HGT 产生 1,058 包，通过 std_msgs/String 发送紧凑 JSON，命令覆盖 0。</li>
+<li><b>闭环 · 50 / 200 Hz</b>同机控制线程取最新计划。G1 → T2 → X2 串行，每台约 20 ms 一拍，策略在 CPU 单线程运行。每拍 4 个物理子步。200 Hz 表示仿真步频，三体合计约 149 次策略调用/秒。</li>
+</ol>
+<div class="tools"><strong>图 5　首用时延如何分配</strong><div class="group" id="bodies"><button data-body="overall" aria-pressed="true">三体等权</button><button data-body="G1">G1</button><button data-body="T2">T2</button><button data-body="X2">X2</button></div></div>
+<div class="trace timing"><div id="stats"></div><div id="waterfall"></div><div id="timelist" class="scroller"></div></div>
+<p class="note">色条按各段均值占比绘制，灰底两端在首用计时区间外。切换构型可查看每体 6 路，合计 18 路。先逐路取分位数，再等权平均。均值可相加，P95 不可相加。<a href="latency-lanes.csv">逐路统计 ↓</a>　<a href="latency-streams.csv">输入流 ↓</a>　<a href="latency-dynamic.json">全量汇总 ↓</a></p>
+<div class="split">
+<div><h3>最长的一段在视觉前端</h3><p>每份新预测中，检测平均 16.27 ms，框处理、HMR2 和几何组装 41.85 ms，两者合计占首用均值约 60%。HGT、回传与解码合计 5.52 ms。日志没有在 GRU 和 GoalHead 之间打点，两层单独耗时待测。</p></div>
+<div><h3>X2 的排队时间更长</h3><p>选窗与前序等待，G1、T2、X2 分别为 0.50、6.63、12.70 ms。各自测量到写入关节目标只需 4.48、4.57、4.59 ms。单台真机需要单独测，无法把三体串行开销直接套到它身上。</p></div></div>
+<h3>同一批数据，三个时间问题</h3>
+<div class="scroller"><table><thead><tr><th>问法</th><th>起点</th><th>终点</th><th>样本</th><th>P95</th></tr></thead><tbody>
+<tr class="focus"><th>一份新预测多久首次生效</th><td>读完并缩放</td><td>首次 mj_step 前</td><td>3,174 次首用</td><td>112.38 ms</td></tr>
+<tr><th>从视频预定时刻算要多久</th><td>帧预定播放时间</td><td>首次 mj_step 前</td><td>3,174 次首用</td><td>114.20 ms</td></tr>
+<tr><th>控制器正在用的图像有多旧</th><td>帧预定播放时间</td><td>每拍首次 mj_step 前</td><td>15,735 拍含复用</td><td>184.13 ms</td></tr>
+</tbody></table></div>
+<p>六条流合计 105.62 秒，单调时钟计时，热机后排除加载、ROS 发现与空帧预热。三体共 15,843 拍，其中启动站姿 108 拍。其余有效拍过期率为 0。Dynamic 的最慢单路首用 P95 为 122.46 ms。</p>
+<div class="callout"><b>与 BR 论文表 4 的 192.8 ms 可以直接比吗？</b> <a href="https://arxiv.org/html/2609.29850v1">原文</a>报告流式运动输出的中位时延，另测不限帧率的最大吞吐量 50.02 FPS。这里测量从读完图像到仿真首用的时间，还包含消息、选窗和策略等待。输入节奏、硬件与终点都未统一，当前数据无法给两者做速度排名。</div>
+<h3>真机还需要在哪些位置打时间戳？</h3>
+<p>真机两列中的横线表示尚无硬件记录。每帧携带帧号和采集时间，每次决策保留预测来源及控制拍号。跨主机先校验时钟偏差，同时记录传感器数据年龄和指令往返时间。</p>
+<div class="scroller"><table class="hardware"><thead><tr><th>实物环节</th><th>建议测量的事件对</th><th>已有回放条件</th><th>真机 P95</th><th>真机 Hz</th></tr></thead><tbody>
+<tr><th>相机</th><td>曝光中点 → 传感器读出 → 主机帧可用</td><td>文件回放 30 / 50 fps</td><td>—</td><td>—</td></tr>
+<tr><th>图像链路</th><td>相机驱动发布 → DDS 接收 → 解码完毕</td><td>同机 BGR8，每帧</td><td>—</td><td>—</td></tr>
+<tr><th>视觉与预测</th><td>选帧 → 框 → HMR2 → HGT → 解码</td><td>A40，约 10 Hz</td><td>—</td><td>—</td></tr>
+<tr><th>跨机传输</th><td>预测发布 → 机载接收 → 取窗</td><td>同机 JSON，约 10 Hz</td><td>—</td><td>—</td></tr>
+<tr><th>本体感知</th><td>编码器与 IMU 采样 → 估计 → 策略读取</td><td>仿真每拍读取</td><td>—</td><td>—</td></tr>
+<tr><th>机载策略</th><td>输入组装 → ONNX 返回 → 检查与限幅完成</td><td>单体约 50 Hz</td><td>—</td><td>—</td></tr>
+<tr><th>驱动与伺服</th><td>总线发出 → 驱动接收 → 执行周期</td><td>仅有 200 Hz 物理仿真</td><td>—</td><td>—</td></tr>
+<tr><th>机械响应</th><td>驱动生效 → 编码器首次可辨运动，另测曝光至该事件</td><td>待同步外部观测</td><td>—</td><td>—</td></tr>
+</tbody></table></div>
+</section>
+<section id="results"><div class="mark">06 / RESULTS <span>开发集 · 闭环仿真</span></div>
+<h2>动作更接近示范，脚能离地吗？</h2>
+<p class="lead">两段开合跳里，Dynamic 把 12 点误差从 82.99 降到 70.52 mm，实际骨盆起伏增加到 9.46 cm。三个身体共 123 次机会只命中 14 次。X2 的 41 次机会全部漏掉。</p>
+<div class="labels"><b>开合跳 05</b><b>G1</b><b>T2</b><b>X2 Ultra</b></div>
+<video id="jump" controls muted playsinline preload="none" data-video="mpdev05_leg_motion" poster="../progress-20261221/media/mpdev05_leg_motion.jpg" aria-label="真实 ROS 2 时钟下开合跳的三体执行"></video>
+<div class="tools"><strong>图 6　ROS 2 回放 · 05 号视频 · Dynamic</strong><button id="seek">定位 5.80 s 的离地帧</button></div>
+<p class="note">这里按 ROS 2 实际时钟运行，5.80 秒附近 G1 与 T2 同时腾空。上方 72 秒影片末章使用另一机位与固定 100 ms 条件，不能逐次混算。<a href="../progress-20261221/index.html#live">查看离地区间和两段逐帧回放 ↗</a></p>
+<h3>表 1　两段真人开合跳的流式执行</h3>
+<div class="scroller"><table class="numbers"><thead><tr><th>模型</th><th>指令幅度 cm</th><th>执行幅度 cm</th><th>12 点 mm ↓</th><th>G1</th><th>T2</th><th>X2</th><th>首用 P95 ms ↓</th></tr></thead><tbody>
+<tr><th>Events 24k</th><td>9.30</td><td>3.45</td><td>82.99</td><td>0 / 41</td><td>0 / 41</td><td>0 / 41</td><td>111.59</td></tr>
+<tr><th>Balanced</th><td>17.03</td><td>7.54</td><td>76.03</td><td>0 / 41</td><td>4 / 41</td><td>0 / 41</td><td><b>110.59</b></td></tr>
+<tr class="focus"><th>Dynamic 48k</th><td>15.54</td><td><b>9.46</b></td><td><b>70.52</b></td><td>2 / 41</td><td>12 / 41</td><td>0 / 41</td><td>112.38</td></tr></tbody></table></div>
+<p class="note">动作只评两段开合跳，种子 2。源骨盆幅度 17.85 cm，取 0.50–9.98 秒高度 P95 − P05。12 点取 1–9.98 秒，统一骨长、移除髋中点、保留朝向和原时序。右列独立汇总全部六段的 18 路计时。Dynamic 的首用 P95 比 Events 多 0.79 ms，达到了绝对门槛和预设容差，未达到严格不退。</p>
+<details><summary>何时算一次有效起跳？时延通过的条件是什么？</summary><p>真人双脚同时超过各自高度 P05 加 4 cm，持续至少 60 ms。仿真全身与地面连续无接触至少 50 ms，按事件中心差不超过 120 ms 一对一匹配。三台共用 41 个参考事件。</p><p>每路首用 P95 ≤ 150 ms、P99 ≤ 250 ms、有效视觉 ≥ 9.5 Hz、控制 ≥ 49 Hz、过期 ≤ 1%、首份计划 ≤ 250 ms 且跑满。Events、Balanced、Dynamic 分别通过 12、18、18 路。相对容差依次允许两个分位数增加 5 和 10 ms、视觉与控制频率下降 0.25 和 0.10 Hz、过期率上升 0.10 个百分点。<a href="../progress-20261221/data/latency.csv">逐路数据</a></p></details>
+<h3>表 2　扩展动作集 · 同一身体的真值驱动轨迹作参考</h3>
+<div class="scroller"><table class="numbers"><thead><tr><th>模型</th><th>14 点 mm ↓</th><th>水平 RMSE mm ↓</th><th>偏航 ° ↓</th><th>滑步 m/s ↓</th><th>触地 F1 ↑</th></tr></thead><tbody>
+<tr><th>Events 24k</th><td>68.14</td><td>175.02</td><td>9.29</td><td><b>0.0473</b></td><td><b>0.909</b></td></tr><tr><th>Balanced</th><td>68.33</td><td><b>166.07</b></td><td>9.68</td><td>0.0498</td><td>0.905</td></tr><tr class="focus"><th>Dynamic 48k</th><td><b>68.02</b></td><td>170.09</td><td><b>9.17</b></td><td>0.0501</td><td>0.906</td></tr></tbody></table></div>
+<p>每版 648 路，均固定 100 ms 延迟。14 点比较同一构型的执行结果和真值五点驱动结果，去除各自根平移。水平误差比较减去起点后的位移向量，偏航取逐帧最短角差。双脚分别以法向力超过 1 N 判断接触，滑步取相邻两帧均接触时的踝水平速度。Dynamic 平均姿态只改善 0.12 mm，滑步与触地略退。</p>
+<h3>四体连跳 · 增加训练覆盖能带来什么？</h3>
+<div class="split"><div><video controls muted playsinline preload="none" src="../progress-20261221/evening/scale.mp4" poster="../progress-20261221/evening/scale.jpg" aria-label="固定 attention_legs 的数据规模对照"></video><h4>同样训练 48k 步，1/8 附加池与全量对照</h4><p>attention_legs 在 1,656 次机会里从 31 增至 65 次命中，跑满从 221 降到 219 / 240。四组共同完成的 204 路上，膝踝误差从 182.61 降到 172.62 mm，偏航从 36.50° 降到 29.58°。</p></div>
+<div><video controls muted playsinline preload="none" src="../progress-20261221/evening/paired.mp4" poster="../progress-20261221/evening/paired.jpg" aria-label="X2、Q1 下肢训练约束前后"></video><h4>下肢训练约束对照 · X2 和 Q1</h4><p>视频比较损失设置。单看左侧扩池实验，X2 从 3 增到 7 / 414 次命中，仍无连续两次命中。Q1 从 19 增到 26 / 414 次，膝踝误差反而从 182.82 增至 184.88 mm。</p></div></div>
+<p class="note">四体结果来自独立 CPU 开发集补测。20 个连跳窗仅来自 2 条 LAFAN1 源录制。此处的 attention_legs 使用注意力残差，主图和计时仍属于 Dynamic。<a href="../progress-20261221/index.html#evening">完整四体配对分析和下载 ↗</a>　<a href="../progress-20261221/index.html#limits">ABCD 起跳诊断 ↗</a></p>
+</section>
+<section id="demos"><div class="mark">07 / FILMS <span>长片与历史对照</span></div>
+<h2>看动作的变化，也看长时间的稳定性</h2>
+<p class="lead">前四部按章节对比，不同章节独立初始化。第五部是早期模型连续两分钟的单次运行，最后一部保留十段历史对照。</p>
+<div class="split library">
+<div><video controls muted playsinline preload="none" data-video="rhythm" poster="rhythm.jpg" aria-label="上肢节奏与步法"></video><h4><a href="rhythm.mp4">01　节奏与换步 ↗</a><small>1′12″ · 4 章</small></h4><p>Dynamic · 斜上伸臂，胸前手势，双臂开合与横移，侧身换步。观察双腕间距和支撑脚。</p></div>
+<div><video controls muted playsinline preload="none" data-video="balance" poster="balance.jpg" aria-label="转身、重心和跳跃"></video><h4><a href="balance.mp4">02　转身与重心变化 ↗</a><small>1′12″ · 4 章</small></h4><p>Dynamic · 行走转身，下蹲触地，深蹲起身，开合跳。最后 18 秒可见手臂保持节奏、足底却未同步离地。</p></div>
+<div><video controls muted playsinline preload="none" src="../progress-20261221/media/dynamic.mp4" poster="../progress-20261221/media/dynamic.jpg" aria-label="Events 与 Dynamic 多源对照"></video><h4><a href="../progress-20261221/media/dynamic.mp4">03　Events 与 Dynamic ↗</a><small>1′33″ · 12 章</small></h4><p>同屏上下排对照。真人、G1、T2 轮流示范，包含战绳、拍箱鼓、弓步、站姿卷腹等。保留幅度不足的例子。</p></div>
+<div><video controls muted playsinline preload="none" src="../progress-20261221/media/balanced.mp4" poster="../progress-20261221/media/balanced.jpg" aria-label="Events 与 Balanced 对照"></video><h4><a href="../progress-20261221/media/balanced.mp4">04　Events 与 Balanced ↗</a><small>1′31″ · 合集</small></h4><p>同样的三列执行体，改看水平轨迹误差较低的候选。比较后撤弓步时的重心与侧伸幅度。</p></div>
+<div><video controls muted playsinline preload="none" src="../media/joint-continuous-120s.mp4" poster="../figures/joint-continuous-120s.jpg" aria-label="历史 Joint 连续 120 秒"></video><h4><a href="../media/joint-continuous-120s.mp4">05　早期 Joint 连续执行 ↗</a><small>2′00″ · 无重置</small></h4><p>11 月 S57，仅初始化一次，未叠加朝向修正。适合观察低姿态和误差累积。没有全片连续真值，无法给出两分钟精度。</p></div>
+<div><video controls muted playsinline preload="none" src="../progress-20261217/media/motionpro_180s.mp4" poster="../progress-20261217/media/motionpro_180s.jpg" aria-label="12 月 17 日三分钟多模型同屏"></video><h4><a href="../progress-20261217/media/motionpro_180s.mp4">06　MotionPRO 历史同屏 ↗</a><small>3′00″ · 10 章</small></h4><p>12 月 17 日版本。上排为当时的动态模型，下排五章均衡、四章动态、一章 RL。第七章保留未通过筛查的 RL 试验。<a href="../progress-20261217/media/index.json">章节表</a></p></div>
+</div>
+</section>
+<section id="archive"><div class="mark">08 / RECORDS <span>可复查材料</span></div><h2>版本、数据与汇报材料</h2>
+<div class="tri links"><div><h4>模型与时序</h4><a href="pipeline.pdf">流程图 PDF</a><a href="parameters.csv">在线参数清单</a><a href="frame171.json">第 171 帧日志</a><a href="latency-lanes.csv">18 路时延统计</a></div>
+<div><h4>实验与演示</h4><a href="../progress-20261221/index.html#month">月度实验记录</a><a href="../progress-20261221/index.html#gallery">完整演示库</a><a href="../progress-20261221/index.html#quality">分动作质量结果</a><a href="../progress-20261221/index.html#evening">四体与数据规模实验</a></div>
+<div><h4>上一版组会材料</h4><a href="../progress-20261221/slides.pdf">横版投影片</a><a href="../progress-20261221/index.html">12 月 21 日进度页</a><a href="../archive.html">11 月原始站点</a></div></div>
+</section>
+</main><footer><b>Video2Action</b>　2026.12.21　 /　 动作与时序实验记录<a href="#top">回到顶部 ↑</a></footer></body></html>
