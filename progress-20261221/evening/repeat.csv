@@ -1,0 +1,11 @@
+body,model,reference_events,hits,seeds_eq_0,seeds_eq_1,seeds_eq_2,seeds_eq_3
+g1_amber,plain,138,6,133,4,1,0
+g1_amber,legs,138,13,127,9,2,0
+t2,plain,138,20,122,12,4,0
+t2,legs,138,19,121,15,2,0
+x2,plain,138,2,136,2,0,0
+x2,legs,138,7,131,7,0,0
+q1,plain,138,23,119,15,4,0
+q1,legs,138,26,119,13,5,1
+all,plain,552,51,510,33,9,0
+all,legs,552,65,498,44,9,1

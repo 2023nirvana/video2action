@@ -169,7 +169,6 @@ $('oracle').onchange=oracle;oracle();
 const leg=(g,m)=>D.legs.find(x=>x.group===g&&x.model===m&&x.body==='all'&&x.seed===0);
 tab('legTable',['三种子对照','固定集膝 mm','踝 mm','固定集跑满','连跳命中','连跳跑满','连中 ≥ 2 且跑满'],['plain','legs'].map(m=>{let z=leg('LAFAN1',m),r=D.fixed.find(x=>x.group==='all'&&x.model===m);return ['attention_'+m,fmt(r.knee),fmt(r.ankle),r.full+'/216',z.hits+'/1,656',z.full+'/240',z.two+'/240']}));
 tab('ledgerTable',['批次','已完成任务','预测器训练','更新步数','ROS 2 包','研究重点'],[['12.16–17',765,111,'360 万',30,'动作幅度与控制残差'],['12.17–18',787,138,'446.4 万',30,'六构型与高动态数据'],['12.20',966,180,'604.8 万',30,'外部动作库和 Q1'],['12.20–21',671,120,'403.2 万',30,'分离预测与执行损失']]);
-const snap=D.snapshot;$('running').textContent='12 月 21 日 '+snap.at.slice(11,16)+'（北京时间）研究快照　最新下肢与朝向实验签收 '+snap.counts.success+'/675 项，训练完成 '+snap.training+'/120，累计 '+snap.steps.toLocaleString('en-US')+' 次更新。另做 1,140 路独立补测，单列于上一节。';
 const acts='拖地 舞王式 站姿卷腹 浇水 交叉弓步提膝 投飞镖 桌上冰球 拍箱鼓 擦窗 掷标枪 骑车 呼啦圈 抖空竹 抡投 挥战绳 弓步侧伸 上楼 后撤弓步 雪地天使 踏板车 低音提琴 越野滑雪 帆板 堆雪人'.split(' ');
 const MM=D.match.mm;
 function rank(i){
