@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Video2Action · 一个动作，三种身体</title><meta name="description" content="真人、G1 或 T2 的一段 RGB 视频，如何让三款人形机器人同时模仿？看同屏动作、闭环误差和 ROS 2 计时。"><base href="./progress-20261221/">
-<link rel="icon" href="mark.svg"><link rel="stylesheet" href="report.css?v=evening"><script defer src="records.js?v=evening"></script><script defer src="report.js?v=evening"></script><link rel="stylesheet" href="evening/view.css"><script defer src="evening/view.js"></script></head>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="report.css?v=evening"><script defer src="records.js?v=evening2"></script><script defer src="report.js?v=evening"></script><link rel="stylesheet" href="evening/view.css?v=2"><script defer src="evening/view.js"></script></head>
 <body>
 <nav><div class="wrap nav"><a class="logo" href="#start"><img src="mark.svg" alt="">Video2Action</a>
 <div class="links"><a href="#method">方法</a><a href="#quality">动作质量</a><a href="#live">实时性</a><a href="#gallery">演示</a><a href="#limits">瓶颈</a><a href="#month">月度进展</a></div>
@@ -106,7 +106,7 @@
 <video id="eMovie" playsinline controls preload="none" aria-label="X2 与 Q1 对照及俯视轨迹"></video>
 <div id="eMarks" class="e-views"></div></div>
 <p class="caption">点章节可跳转。右边显示俯视路径，左边的跟随镜头便于观察身体姿态。两组对照各自固定输入、种子和身体。100 ms 固定输入延迟，50 Hz 控制，12.5 fps 回放。<a href="evening/scale.mp4">数据量对照 · 33 秒</a>　<a href="evening/paired.mp4">损失对照 · 41 秒</a></p>
-<p class="note" id="eLive">北京时间 17:41，正式任务已签收 500/675，训练 94/120，更新 4,739,764/5,184,000 步。选模前置任务已完成 290/360。正式四体 0/6 组，独占 ROS 2 为 0/30 包。下面的四体分析来自独立补测，网页上方 112.38 ms 为前批 Dynamic 的实测值。</p>
+<p class="note" id="eLive">北京时间 17:45，正式任务已签收 507/675，训练 95/120，更新 4,769,645/5,184,000 步。选模前置任务已完成 295/360。正式四体 0/6 组，独占 ROS 2 为 0/30 包。下面的四体分析来自独立补测，网页上方 112.38 ms 为前批 Dynamic 的实测值。</p>
 <h3 class="sub">加数据，还是多练几步？</h3>
 <p>主训练池固定。附加池从 35,221 个可采样起点扩至 307,943 个，开启时每步都抽 64 个。48k 步下，八种配置平均的普通动作水平误差减少 8.04 mm，开合跳水平误差增加 6.46 mm。切换到单个模型，会看到不同的结果。</p>
 <div class="e-panel">
@@ -123,7 +123,7 @@
 <div class="row"><h3>七个全程动作 · 189 对</h3><div class="seg" id="eParts"></div></div>
 <div class="tablebox" id="eChanges"></div>
 <p class="caption">表内为 legs 减 plain。负值代表误差下降。下肢六点为髋、膝、踝，按同一机器人的真值驱动轨迹评分。偏航和水平位移与源动作比较，分别取累计朝向和水平位移的均方根误差。</p></div>
-<p>膝误差从 91.65 降至 85.07 mm，踝从 114.93 降至 109.64 mm，偏航从 9.99° 降至 9.31°。水平误差从 207.99 降到 197.49 mm，其中吹气球贡献较大。去掉它后，水平改善只剩 1.23 mm。滑沙和轮滑的手腕误差分别增加 5.61 和 3.75 mm。</p>
+<p>膝误差从 91.65 降至 85.07 mm，踝从 114.93 降至 109.64 mm，偏航从 9.99° 降至 9.31°。水平误差从 207.99 降到 197.49 mm，其中吹气球贡献较大。去掉它后，水平改善只剩 1.23 mm。滑沙和轮滑的手腕误差分别增加 5.61 和 3.75 mm。</p><p>只看 attention_legs，24k 步按 1/8、1/2、全量扩大数据池，七个动作的水平误差依次为 209.21、208.03、191.18 mm，偏航为 9.95°、9.57°、9.49°。全量继续到 48k，偏航再降 0.18°，水平误差却回升 6.30 mm。</p>
 <h3 class="sub">把同一个模型放到四具身体上</h3>
 <p>保持 attention_legs 和冻结控制器，独立比较两档附加数据和两种训练步数。每种组合用同样的 26 个动作窗、4 具身体和 3 个种子。共 1,248 路，复用下午 312 路，新增 936 路。</p>
 <div class="e-panel">
@@ -137,7 +137,7 @@
 <details><summary>起跳前 240 ms，指令和身体分别发生了什么？</summary>
 <p>对齐四组都能观测的 1,533 次起跳机会。48k 步下扩大数据覆盖后，指令的骨盆向上速度峰值均值从 2.02 降到 1.72 m/s，身体质心向上速度峰值却从 0.176 升至 0.216 m/s。两者测量对象不同。更大的指令峰值无法单独解释这次收益。</p>
 <p>X2 全量 48k 的足部低负荷时间平均只有 1.53 ms。这里统计起跳前 60 到后 120 ms 内两脚总支持力小于体重 5% 的累计时间。Q1 为 9.82 ms，但 60 个回放中只有 47 个跑完全程。建议分别检查 X2 的蹬伸和双脚卸载、Q1 的落地与下一拍恢复。</p>
-<p>同一组设置在两段真人开合跳上，四体总命中保持 52 / 492，水平位移误差从 437.00 降至 388.18 mm。两种后翻路径的四组对照合计 0 / 96 次达标，指令净翻转最大仅 9.45°。</p></details>
+<p>保持 48k 步扩大数据池，在两段真人开合跳上，四体总命中保持 52 / 492，水平位移误差从 437.00 降至 388.18 mm。两种后翻路径的四组对照合计 0 / 96 次达标，指令净翻转最大仅 9.45°。</p></details>
 
 <h3 class="sub">多命中的 14 次有多稳定？</h3>
 <p>单独换损失函数，同为全量 48k 的 plain → legs，连跳命中从 51 增至 65 / 1,656，跑满从 233 降到 219 / 240。对齐到每个参考事件，旧的 51 次中只保留了 8 次，另外丢失 43 次、新增 57 次。三个种子的净增分别为 +2、−5、+17。</p>
@@ -156,7 +156,7 @@
 <div class="ledger"><div><b>549</b><span>次预测器训练</span></div><div><b>1,814.4 万</b><span>步梯度更新</span></div><div><b>120</b><span>包独占 ROS 2 计时</span></div></div>
 <p class="caption">以上三个合计取 12 月 16 日以来已结束、统计口径一致的四批。一次训练包含一个配置与一个种子。实时包按一次模型和视频组合计数，每包含三具身体。</p>
 <div id="ledgerTable" class="tablebox"></div>
-<p id="running" class="note">北京时间 17:41，正式任务已签收 500/675，训练 94/120，更新 4,739,764/5,184,000 步。选模前置任务已完成 290/360。正式四体 0/6 组，独占 ROS 2 为 0/30 包。下面的四体分析来自独立补测，网页上方 112.38 ms 为前批 Dynamic 的实测值。</p><p><a href="#evening">查看扩大数据池与延长训练的独立对照 ↗</a></p>
+<p id="running" class="note">北京时间 17:45，正式任务已签收 507/675，训练 95/120，更新 4,769,645/5,184,000 步。选模前置任务已完成 295/360。正式四体 0/6 组，独占 ROS 2 为 0/30 包。下面的四体分析来自独立补测，网页上方 112.38 ms 为前批 Dynamic 的实测值。</p><p><a href="#evening">查看扩大数据池与延长训练的独立对照 ↗</a></p>
 <div class="summary"><h3>从视频中提取可以共用的动作，再回到身体上验证。</h3><p>同一份五点预测可以驱动三具身体。输入与执行体同时更换后，24 选 1 的同源匹配仍有 81.7%。三体共享视觉时，Dynamic 的控制频率为 49.68 Hz。接下来最关键的实验，是让更多身体在正确的时刻起跳，并且稳定落地。</p></div>
 </section></main>
 <footer><div class="wrap"><b>Video2Action　/　研究记录</b><div class="row"><a href="talk.html">十分钟讲稿与答疑</a><a href="slides.pdf">横屏投影片</a><a href="../progress-20261220/index.html">12 月 20 日</a><a href="../progress-20261217/index.html">12 月 17 日</a><a href="../archive.html">早期研究</a><a href="https://github.com/2023nirvana/video2action">GitHub ↗</a><a href="#start">回到开头 ↑</a></div>
